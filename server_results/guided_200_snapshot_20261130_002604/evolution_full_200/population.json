@@ -1,0 +1,182 @@
+[
+  {
+    "id": "initial",
+    "generation": 0,
+    "offspring": 0,
+    "role": "seed",
+    "parents": [],
+    "accepted": true,
+    "candidate": "evolution_full_200/best_algorithm.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 1886
+  },
+  {
+    "id": "1795947743161976964-0001-01-default",
+    "generation": 1,
+    "offspring": 1,
+    "role": "default",
+    "requested_role": "default",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0001-01-default.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2029
+  },
+  {
+    "id": "1795947743161976964-0001-02-invent",
+    "generation": 1,
+    "offspring": 2,
+    "role": "invent",
+    "requested_role": "invent",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0001-02-invent.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2066
+  },
+  {
+    "id": "1795947743161976964-0001-04-moonshot",
+    "generation": 1,
+    "offspring": 4,
+    "role": "moonshot",
+    "requested_role": "moonshot",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0001-04-moonshot.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2115
+  },
+  {
+    "id": "1795947743161976964-0003-02-crossover",
+    "generation": 3,
+    "offspring": 2,
+    "role": "crossover",
+    "requested_role": "crossover",
+    "parents": [
+      "initial",
+      "1795947743161976964-0002-04-invent"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0003-02-crossover.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2304
+  },
+  {
+    "id": "1795947743161976964-0004-03-invent",
+    "generation": 4,
+    "offspring": 3,
+    "role": "invent",
+    "requested_role": "invent",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0004-03-invent.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2098
+  },
+  {
+    "id": "1795947743161976964-0002-03-crossover",
+    "generation": 2,
+    "offspring": 3,
+    "role": "crossover",
+    "requested_role": "crossover",
+    "parents": [
+      "initial",
+      "1795947743161976964-0001-01-default"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0002-03-crossover.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2147
+  },
+  {
+    "id": "1795947743161976964-0004-02-crossover",
+    "generation": 4,
+    "offspring": 2,
+    "role": "crossover",
+    "requested_role": "crossover",
+    "parents": [
+      "initial",
+      "1795947743161976964-0003-01-default"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0004-02-crossover.py",
+    "score": 10.779750090172927,
+    "valid": 200,
+    "source_lines": 2095
+  },
+  {
+    "id": "1795947743161976964-0002-01-default",
+    "generation": 2,
+    "offspring": 1,
+    "role": "default",
+    "requested_role": "default",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0002-01-default.py",
+    "score": 10.800508900396213,
+    "valid": 182,
+    "source_lines": 2032
+  },
+  {
+    "id": "1795947743161976964-0003-01-default",
+    "generation": 3,
+    "offspring": 1,
+    "role": "default",
+    "requested_role": "default",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0003-01-default.py",
+    "score": 10.800508900396213,
+    "valid": 182,
+    "source_lines": 2028
+  },
+  {
+    "id": "1795947743161976964-0002-02-moonshot",
+    "generation": 2,
+    "offspring": 2,
+    "role": "moonshot",
+    "requested_role": "moonshot",
+    "parents": [
+      "initial"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0002-02-moonshot.py",
+    "score": 10.867842099783559,
+    "valid": 131,
+    "source_lines": 1132
+  },
+  {
+    "id": "1795947743161976964-0003-03-moonshot",
+    "generation": 3,
+    "offspring": 3,
+    "role": "moonshot",
+    "requested_role": "moonshot",
+    "parents": [
+      "1795947743161976964-0002-02-moonshot"
+    ],
+    "accepted": false,
+    "candidate": "evolution_full_200/candidates/1795947743161976964-0003-03-moonshot.py",
+    "score": 11.04823223091336,
+    "valid": 73,
+    "source_lines": 996
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "source_snapshot": "server_results/snapshot_20261129_001025",
+  "initial_score": 0.019472503897837126,
+  "latest_accepted_score": 0.01349123116195482,
+  "latest_accepted_generation": 26,
+  "latest_accepted_offspring": 1,
+  "latest_accepted_role": "default",
+  "history_events": 107,
+  "accepted_offspring": 67,
+  "candidate_sources": 107,
+  "saved_layout_count": 143
+}

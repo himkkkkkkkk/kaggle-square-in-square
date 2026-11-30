@@ -1,0 +1,201 @@
+{
+  "total_score": 27.959472877122206,
+  "mean_score": 0.027959472877122207,
+  "official_valid": 1000,
+  "original_valid": 1000,
+  "fallback_n": [],
+  "worst_20": [
+    {
+      "n": 2,
+      "score": 0.4142135623730949,
+      "side_length": 2.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 6,
+      "score": 0.22474487139158916,
+      "side_length": 3.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 5,
+      "score": 0.21065496334130906,
+      "side_length": 2.707106795328683,
+      "reason": "feasible"
+    },
+    {
+      "n": 11,
+      "score": 0.1888016632361995,
+      "side_length": 3.9428090671049105,
+      "reason": "feasible"
+    },
+    {
+      "n": 10,
+      "score": 0.17229010343490625,
+      "side_length": 3.707106805328683,
+      "reason": "feasible"
+    },
+    {
+      "n": 18,
+      "score": 0.16503127217710123,
+      "side_length": 4.942809077104911,
+      "reason": "feasible"
+    },
+    {
+      "n": 3,
+      "score": 0.15470053837925168,
+      "side_length": 2.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 12,
+      "score": 0.15470053837925168,
+      "side_length": 4.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 19,
+      "score": 0.14707866935280878,
+      "side_length": 5.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 27,
+      "score": 0.14369414206085795,
+      "side_length": 5.94280908710491,
+      "reason": "feasible"
+    },
+    {
+      "n": 17,
+      "score": 0.14164109356852506,
+      "side_length": 4.707106815328683,
+      "reason": "feasible"
+    },
+    {
+      "n": 7,
+      "score": 0.1338934190276817,
+      "side_length": 3.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 28,
+      "score": 0.1338934190276817,
+      "side_length": 6.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 38,
+      "score": 0.12627235837194473,
+      "side_length": 6.9428090971049095,
+      "reason": "feasible"
+    },
+    {
+      "n": 39,
+      "score": 0.12089707663560989,
+      "side_length": 7.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 26,
+      "score": 0.11925573340421258,
+      "side_length": 5.707106825328683,
+      "reason": "feasible"
+    },
+    {
+      "n": 20,
+      "score": 0.1180339887498949,
+      "side_length": 5.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 29,
+      "score": 0.11417202906231116,
+      "side_length": 6.0,
+      "reason": "feasible"
+    },
+    {
+      "n": 51,
+      "score": 0.11221574039153048,
+      "side_length": 7.94280910710491,
+      "reason": "feasible"
+    },
+    {
+      "n": 13,
+      "score": 0.1094003924504583,
+      "side_length": 4.0,
+      "reason": "feasible"
+    }
+  ],
+  "by_100": [
+    {
+      "range": "1-100",
+      "score_sum": 7.089893318569024,
+      "score_mean": 0.07089893318569024,
+      "score_max": 0.4142135623730949,
+      "valid": 100
+    },
+    {
+      "range": "101-200",
+      "score_sum": 3.93612186540794,
+      "score_mean": 0.0393612186540794,
+      "score_max": 0.08386220598072258,
+      "valid": 100
+    },
+    {
+      "range": "201-300",
+      "score_sum": 3.1039582909451697,
+      "score_mean": 0.031039582909451698,
+      "score_max": 0.05962588565203508,
+      "valid": 100
+    },
+    {
+      "range": "301-400",
+      "score_sum": 2.35024371507175,
+      "score_mean": 0.023502437150717502,
+      "score_max": 0.050702400857729035,
+      "valid": 100
+    },
+    {
+      "range": "401-500",
+      "score_sum": 2.48403923811483,
+      "score_mean": 0.024840392381148303,
+      "score_max": 0.046084510912107524,
+      "valid": 100
+    },
+    {
+      "range": "501-600",
+      "score_sum": 2.0772888442339896,
+      "score_mean": 0.020772888442339897,
+      "score_max": 0.04053196342894383,
+      "valid": 100
+    },
+    {
+      "range": "601-700",
+      "score_sum": 1.894119137507576,
+      "score_mean": 0.01894119137507576,
+      "score_max": 0.03751294980790876,
+      "valid": 100
+    },
+    {
+      "range": "701-800",
+      "score_sum": 1.7226110019283831,
+      "score_mean": 0.01722611001928383,
+      "score_max": 0.034909779336401936,
+      "valid": 100
+    },
+    {
+      "range": "801-900",
+      "score_sum": 1.4703191564429787,
+      "score_mean": 0.014703191564429787,
+      "score_max": 0.03264258623227145,
+      "valid": 100
+    },
+    {
+      "range": "901-1000",
+      "score_sum": 1.830878308900565,
+      "score_mean": 0.01830878308900565,
+      "score_max": 0.03275973721179293,
+      "valid": 100
+    }
+  ]
+}
