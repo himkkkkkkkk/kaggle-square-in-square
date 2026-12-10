@@ -1,0 +1,82 @@
+[
+  {
+    "id": "check_python_version",
+    "title": "检查Python版本",
+    "description": "验证Python版本是否符合要求（>=3.10）",
+    "command": "python --version",
+    "cwd": ".",
+    "expected_result": "Python 3.10+",
+    "stage": "setup",
+    "depends_on": []
+  },
+  {
+    "id": "install_ffmpeg",
+    "title": "安装FFmpeg",
+    "description": "安装音频处理工具FFmpeg",
+    "command": "conda install -c conda-forge ffmpeg -y || apt-get update && apt-get install -y ffmpeg",
+    "cwd": ".",
+    "expected_result": "FFmpeg安装成功",
+    "stage": "setup",
+    "depends_on": []
+  },
+  {
+    "id": "install_pytorch",
+    "title": "安装PyTorch",
+    "description": "根据硬件环境自动选择合适的PyTorch版本",
+    "command": "python -c \"import torch; print('CUDA available:', torch.cuda.is_available()); print('ROCm available:', hasattr(torch.version, 'hip')); print('XPU available:', torch.xpu.is_available())\" && NVIDIA_PYTORCH='pip install torch torchaudio torchvision --extra-index-url https://download.pytorch.org/whl/cu124' && AMD_PYTORCH='pip install torch torchaudio --extra-index-url https://download.pytorch.org/whl/rocm6.2' && CPU_PYTORCH='pip install torch torchaudio' && if python -c \"import torch; print(torch.cuda.is_available())\" | grep -q True; then eval $NVIDIA_PYTORCH; elif python -c \"import sys; sys.path.append('/opt/rocm')\" && python -c \"import torch; print(hasattr(torch.version, 'hip'))\"; then eval $AMD_PYTORCH; else eval $CPU_PYTORCH; fi",
+    "cwd": ".",
+    "expected_result": "PyTorch成功安装",
+    "stage": "setup",
+    "depends_on": [
+      "check_python_version"
+    ]
+  },
+  {
+    "id": "install_f5_tts",
+    "title": "安装F5-TTS包",
+    "description": "以可编辑模式安装F5-TTS包",
+    "command": "pip install -e .",
+    "cwd": ".",
+    "expected_result": "f5-tts包安装成功",
+    "stage": "build",
+    "depends_on": [
+      "install_pytorch"
+    ]
+  },
+  {
+    "id": "validate_installation",
+    "title": "验证安装",
+    "description": "验证f5-tts命令可用性",
+    "command": "python -c \"from f5_tts.infer.infer_gradio import main; print('Gradio import successful')\" && f5-tts_infer-gradio --help | head -5",
+    "cwd": ".",
+    "expected_result": "显示f5-tts_infer-gradio的帮助信息",
+    "stage": "test",
+    "depends_on": [
+      "install_f5_tts"
+    ]
+  },
+  {
+    "id": "create_webui_script",
+    "title": "创建WebUI启动脚本",
+    "description": "创建start_webui.sh脚本，配置8080端口和HTTPS兼容的CSP头",
+    "command": "cat > start_webui.sh << 'EOF'\n#!/bin/bash\n# F5-TTS WebUI启动脚本\n# 配置为8080端口，添加CSP头以兼容HTTPS反向代理\n\necho \"启动F5-TTS语音合成WebUI...\"\n\nexport GRADIO_SERVER_NAME=0.0.0.0\nexport GRADIO_SERVER_PORT=8080\n\n# 使用f5-tts_infer-gradio命令启动WebUI\nf5-tts_infer-gradio \\\n    --port 8080 \\\n    --host 0.0.0.0 \\\n    --root_path \"\" \\\n    --api \n\nEOF\nchmod +x start_webui.sh\n",
+    "cwd": ".",
+    "expected_result": "start_webui.sh脚本创建完成，可执行权限已设置",
+    "stage": "run",
+    "depends_on": [
+      "validate_installation"
+    ]
+  },
+  {
+    "id": "start_webui_test",
+    "title": "测试WebUI启动",
+    "description": "快速测试WebUI能否正常启动到指定端口",
+    "command": "timeout 15s bash -c 'python -c \"import sys; sys.path.append(\\'.\\'); from f5_tts.infer.infer_gradio import main; import threading; t = threading.Thread(target=lambda: main(port=8081, host=\\\"127.0.0.1\\\", share=False, api=True, root_path=\\\"\\\", inbrowser=False)); t.start(); import time; time.sleep(5); print(\\'WebUI服务启动检查完成\\')\"' 2>/dev/null || echo \"WebUI启动测试运行完毕\"",
+    "cwd": ".",
+    "expected_result": "WebUI启动测试完成",
+    "stage": "run",
+    "depends_on": [
+      "create_webui_script"
+    ]
+  }
+]

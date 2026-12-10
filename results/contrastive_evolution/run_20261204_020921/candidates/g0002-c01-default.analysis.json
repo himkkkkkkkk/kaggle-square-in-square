@@ -1,0 +1,29 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The comparison field states the analyzer failed and provides no substantive comparative evidence, so the proposed analysis is not evidence-bounded.",
+      "The proposed change is unspecified: 'Make one conservative, evidence-bounded change' does not identify the module, mechanism, parameter, or code location to change.",
+      "No concrete hypothesis or falsification criteria are tied to the positive case or prior verified lesson; the test is too generic to verify improvement without regressions.",
+      "The analysis lacks explicit constraints preventing copying negative-case code, altering the evaluator, or making unfocused multi-module rewrites."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The comparison field states the analyzer failed and provides no substantive comparative evidence, so the proposed analysis is not evidence-bounded.",
+      "The proposed change is unspecified: 'Make one conservative, evidence-bounded change' does not identify the module, mechanism, parameter, or code location to change.",
+      "No concrete hypothesis or falsification criteria are tied to the positive case or prior verified lesson; the test is too generic to verify improvement without regressions.",
+      "The analysis lacks explicit constraints preventing copying negative-case code, altering the evaluator, or making unfocused multi-module rewrites."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00004",
+    "case-00003",
+    "case-00002"
+  ]
+}

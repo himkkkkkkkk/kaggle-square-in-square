@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": ""
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00056",
+  "negative_cases": [
+    "case-00072",
+    "case-00052",
+    "case-00068",
+    "case-00060"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "The one accepted positive case shows that a narrow, certified rotated-grid seed family injected as at most one extra LBFGS start for targeted n can produce sparse per-n gains (score delta about 0.123, gains on n=27,38,52,66,83,84,145,150-153). The rejected negative cases show that adding a broad direct penalty search, expanding small-direct sets, or malformed large edits does not help and can either yield valid_no_improvement (case-00043) or compile errors (case-00037, case-00041, case-00044). The current run has heavy use of frame generation, angle_lp_search, penalty_compact, diagonal_mix_build, and lbfgsb_search, but only one accepted improvement at n=50; many phases are valid but non-accepting. This matches phase saturation rather than zero_valid or timeout.",
+    "failure_diagnosis": "valid_no_improvement: valid_puzzles=200, stopped_early=false, timeout_n=null, no exceptions, but accepted_improvements are near zero overall (only n=50 shows accepted_improvements=1). Existing broad phases are active but largely produce no accepted gains, and residual gaps are concentrated at small n (largest_gaps: n=2,6,5,10,11,3,12,17,18,7,19,26). This is not zero_valid overall, not timeout, not interaction_regression, and not silent_noop at the run level; specific phases such as soft_to_square and many penalty_compact calls have low or zero valid outputs, but the overall puzzle run is valid.",
+    "transferable_mechanism": "For this square-packing search, the transferable mechanism is not broad optimization expansion. It is a bounded, certified rotated-grid seed family used only as a very limited extra seed source for targeted n, with at most one extra LBFGS start while preserving existing phase budgets. Broad direct-penalty seeding and optimizer-budget expansion are not supported by the evidence.",
+    "applicability": "Applicable to the current valid 200-puzzle run because it has no timeout/exceptions, near-zero accepted improvements, active but saturated frame/seed/optimizer phases, and residual gaps concentrated at small n. The proposed target set should be narrow and tied to current residual gaps, e.g. a small subset such as {3,5,6,7,10,11,12,17,18,19,26,27,38,52,66,83,84}, not all n and not a broad 3<=n<=80 sweep.",
+    "proposed_change": "Add a bounded rotated_grid_seed helper and a small rotated_pool phase for selected target n. Generate only a few certified rotated-grid seeds under a strict deadline (roughly 6 modes with a short cap, as in the positive case), ingest only overlap-free seeds, and during LBFGS seed selection add at most one rotated_pool seed for a targeted n. Do not increase max_lbfgs, do not add broad direct-penalty search, and keep all existing phase budgets unchanged.",
+    "expected_effect": "Sparse score gains similar in scale to the accepted positive case: a handful of accepted improvements on targeted small/mid n, with per-n gains around 0.004-0.022 and no meaningful runtime increase if the phase is tightly bounded. It is not expected to solve all gaps.",
+    "main_risk": "The rotated seeds may be uncertified, duplicate existing seeds, or consume LBFGS time without producing overlap-free improvements; if the target set or time budget is too broad, it can delay better phases. If the implementation is malformed, it can cause a compile error, as seen in negative cases.",
+    "falsification_test": "Run a controlled A/B with identical seeds, n-list, and time budget: baseline versus adding only the narrow certified rotated-grid extra-LBFGS mechanism for the targeted n. The hypothesis is falsified if the modified run has no increase in accepted_improvements or per-n gains on targeted n, no positive total_score delta beyond noise, or if it causes timeout, zero_valid output, exceptions, or a regression in existing phase acceptance.",
+    "lesson": {
+      "statement": "In valid 200-puzzle square-packing runs with no timeout/exceptions, near-zero accepted improvements, and residual gaps concentrated at small n, a narrow certified rotated-grid seed family injected as at most one extra LBFGS start for targeted n can yield sparse gains; broad direct-penalty expansion and optimizer-budget increases are not supported.",
+      "scope": "Square-packing search runs with valid_puzzles=200, no timeout, no exceptions, saturated broad phases, accepted_improvements near zero, and largest gaps at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00041",
+    "case-00043",
+    "case-00037",
+    "case-00044"
+  ]
+}

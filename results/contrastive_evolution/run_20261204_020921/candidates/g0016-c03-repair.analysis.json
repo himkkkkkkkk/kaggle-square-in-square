@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"Current run is valid_200/no-timeout/no-exceptions and is therefore not a zero_valid, timeout, silent_noop, or compile-error case. The only accepted-improvement signal is sparse: n=50 has accepted_improvements=2 and best_side=7.684..., while almost every other n has accepted_improvements=0 despite many valid phase calls. The positive case case-00027 changed only the LP-pool-to-LBFGS threshold (`n>=20` to `n>=3`) and produced only a tiny n=50 gain; the current n=50 acceptance is consistent with that cheap LP-pool transfer already being captured. Negative case case-00055 added more LP/direct-seed plumbing and was valid_no_improvement, so further LP-pool or budget expansion is not supported. Negative cases case-00047, case-00051, and case-00059 are compile-error failures from large edits and are not mechanism evidence for this valid run. Current runtime stats show rotated_grid_bridge seeds being enqueued for several small n, but lbfgsb_search/accept phases still report accepted=0 and final best_side remains at the broad grid-like values; this points to non-conversion of enqueued structured seeds rather than insufficient validity.\",\n  \"failure_diagnosis\": \"valid_no_improvement with non-converting structured seeds. The run is valid_puzzles=200, stopped_early=false, timeout_n=null, exceptions=[], and many phases have valid calls; so failure is not compile/no-valid/timeout. The dominant failure is that broad existing phases (frame, penalty_compact, lp_compact, diagonal"
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00059",
+    "case-00055",
+    "case-00051",
+    "case-00047"
+  ]
+}

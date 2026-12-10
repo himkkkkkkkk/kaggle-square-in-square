@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"Positive case-00007 improved score by a narrow mechanism: it captured overlap-free LP/compact candidates and injected at most a small number of them into the LBFGS seed set, with the verified gain at n=50. By contrast, negative cases show that increasing max_lbfgs (case-00003), broadening rotated-grid modes/ranges (case-00005), and adding extra frame sweeps (case-00010) produced valid_no_improvement. Case-00008 is only a compile_error and gives no mechanism-level evidence. The current 200-valid run has no exceptions or timeouts, but accepted improvements occur only at n=50; many expensive phases have valid candidates but accepted=0, and soft_to_square has valid=0 across most mid/large n. This is valid_no_improvement plus silent_noop/zero_valid auxiliary phases, not timeout or zero_valid overall.\",\n  \"failure_diagnosis\": \"The current run is valid but mostly non-improving. The broad frame/rotation/penalty/LBFGS search phases generate many valid candidates yet almost never convert them into accepted incumbents; the only accepted improvement is at n=50, consistent with the LP-pool-to-LBFGS mechanism. The largest gaps are at small/mid n (2,6,5,10,11,3,12,17,18,7,19,26), but the verified LP-seed injection is restricted to n>=20. soft_to_square is a consistent zero-valid no-op in the reported mid/large n runs, and raising optimizer count or broadening rotations/sweeps is contradicted by negative evidence.\",\n  \"transferable_mechanism\": \"A useful repair mechanism is not broader search but narrower feasible-seed transfer: preserve a small number of overlap-free LP/compact outputs that are valid and reasonably close to the incumbent, then offer at most one extra such seed to LBFGS/repair in a targeted gap regime. This is supported positively by case-00007 and negatively contrasted by broader LBFGS budgets, rotation modes, and frame sweeps.\",\n  \"applicability\": \"Applies when the puzzle set is fully valid, no timeout, and the largest gaps are concentrated at small/mid n where angle_lp"
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00007",
+  "negative_cases": [
+    "case-00010",
+    "case-00008",
+    "case-00003",
+    "case-00005"
+  ]
+}

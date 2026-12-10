@@ -1,0 +1,32 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The proposed analysis is not an actual analysis: 'comparison' says the analyzer did not return valid JSON, 'raw_response' is empty, and proposed_change/falsification_test are generic placeholders. It does not interpret the evidence.",
+      "The proposed change is not evidence-bounded: it specifies no concrete target n set, no module-level implementation detail, no time-boxed phase, no seed-count cap, and no preservation of existing budgets or optimizer modes.",
+      "The positive evidence is not reconciled. The accepted case reports an extremely small score_delta and per_n_gain only for n=50, while the hypothesis targets small n; small_gap_seed_family also shows 0 accepted improvements, so a mechanism-level global improvement is not established.",
+      "The falsification test is too vague: 'Strict sandbox evaluation must improve without regressions' lacks explicit acceptance thresholds, compile/syntax validation, validity checks, timeout/runtime checks, and per-n regression constraints.",
+      "The negative cases include multiple compile errors and one valid-no-improvement case. The proposed analysis does not state that code must compile first, must avoid copying negative/reference code, must remain narrowly scoped to algorithm.py, and must be rejected if validity or runtime regresses."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The proposed analysis is not an actual analysis: 'comparison' says the analyzer did not return valid JSON, 'raw_response' is empty, and proposed_change/falsification_test are generic placeholders. It does not interpret the evidence.",
+      "The proposed change is not evidence-bounded: it specifies no concrete target n set, no module-level implementation detail, no time-boxed phase, no seed-count cap, and no preservation of existing budgets or optimizer modes.",
+      "The positive evidence is not reconciled. The accepted case reports an extremely small score_delta and per_n_gain only for n=50, while the hypothesis targets small n; small_gap_seed_family also shows 0 accepted improvements, so a mechanism-level global improvement is not established.",
+      "The falsification test is too vague: 'Strict sandbox evaluation must improve without regressions' lacks explicit acceptance thresholds, compile/syntax validation, validity checks, timeout/runtime checks, and per-n regression constraints.",
+      "The negative cases include multiple compile errors and one valid-no-improvement case. The proposed analysis does not state that code must compile first, must avoid copying negative/reference code, must remain narrowly scoped to algorithm.py, and must be rejected if validity or runtime regresses."
+    ]
+  },
+  "positive_case": "case-00016",
+  "negative_cases": [
+    "case-00020",
+    "case-00023",
+    "case-00022",
+    "case-00021"
+  ]
+}

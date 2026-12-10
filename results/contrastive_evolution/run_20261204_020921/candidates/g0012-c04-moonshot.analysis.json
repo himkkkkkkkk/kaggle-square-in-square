@@ -1,0 +1,36 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not valid JSON-derived content: comparison says 'Analyzer did not return valid JSON' and raw_response is empty, so the proposed plan is unsupported and unreviewable.",
+      "The proposed_change is vacuous ('Make one conservative, evidence-bounded change') and does not identify the module, mechanism, target n set, seed family, budget caps, acceptance criteria, or rollback boundary.",
+      "The falsification_test is too generic to be falsifiable: it does not specify the exact sandbox command, compile check, scoring threshold, per-n regression rule, timeout behavior, or required valid-output accounting.",
+      "The analysis does not connect the proposal to the positive evidence, which only reports a tiny accepted score_delta and per_n_gain at n=50, not a demonstrated global small-n improvement mechanism.",
+      "The negative cases show concrete failure modes that the analysis ignores: compile errors from markdown fences/invalid syntax, broad rotated target sets producing valid_no_improvement, and risks of copying negative/reference code.",
+      "The analysis does not explicitly preserve evaluator safety constraints: no evaluator changes, no copying negative/reference coordinates, no multi-module rewrites, and no unfocused budget increases.",
+      "Generating code from this placeholder would risk an unsupported rewrite rather than a narrow, evidence-bounded, testable change."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not valid JSON-derived content: comparison says 'Analyzer did not return valid JSON' and raw_response is empty, so the proposed plan is unsupported and unreviewable.",
+      "The proposed_change is vacuous ('Make one conservative, evidence-bounded change') and does not identify the module, mechanism, target n set, seed family, budget caps, acceptance criteria, or rollback boundary.",
+      "The falsification_test is too generic to be falsifiable: it does not specify the exact sandbox command, compile check, scoring threshold, per-n regression rule, timeout behavior, or required valid-output accounting.",
+      "The analysis does not connect the proposal to the positive evidence, which only reports a tiny accepted score_delta and per_n_gain at n=50, not a demonstrated global small-n improvement mechanism.",
+      "The negative cases show concrete failure modes that the analysis ignores: compile errors from markdown fences/invalid syntax, broad rotated target sets producing valid_no_improvement, and risks of copying negative/reference code.",
+      "The analysis does not explicitly preserve evaluator safety constraints: no evaluator changes, no copying negative/reference coordinates, no multi-module rewrites, and no unfocused budget increases.",
+      "Generating code from this placeholder would risk an unsupported rewrite rather than a narrow, evidence-bounded, testable change."
+    ]
+  },
+  "positive_case": "case-00016",
+  "negative_cases": [
+    "case-00044",
+    "case-00045",
+    "case-00040",
+    "case-00036"
+  ]
+}

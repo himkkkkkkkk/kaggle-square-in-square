@@ -1,0 +1,34 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The proposed analysis is not an analysis: comparison is \"Analyzer did not return valid JSON\" and raw_response is empty, so there is no evidence-based comparison to review.",
+      "The proposed change is generic boilerplate and is identical to the hypothesis of rejected negative case-00011 (\"Make one conservative, evidence-bounded change\"), which failed with valid_no_improvement.",
+      "It does not use or explain the accepted positive evidence from case-00001, including its score_delta and per-n gains, nor map the proposed change to that mechanism.",
+      "It does not account for the negative evidence: case-00008 compile_error and cases-00005/00011/00010 valid_no_improvement. Code generation risks copying or reusing rejected approaches.",
+      "The falsification test is too generic: \"Strict sandbox evaluation must improve without regressions\" lacks target n ranges, score/regression thresholds, runtime limits, validity checks, and exact acceptance criteria.",
+      "The plan is not concrete or safety-bounded enough for code generation; it does not specify the module-level change, the evidence-bounded parameter limits, or how to avoid the verified-lesson failure modes of broadening rotation modes, increasing optimizer budgets, or adding unvalidated seeds."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The proposed analysis is not an analysis: comparison is \"Analyzer did not return valid JSON\" and raw_response is empty, so there is no evidence-based comparison to review.",
+      "The proposed change is generic boilerplate and is identical to the hypothesis of rejected negative case-00011 (\"Make one conservative, evidence-bounded change\"), which failed with valid_no_improvement.",
+      "It does not use or explain the accepted positive evidence from case-00001, including its score_delta and per-n gains, nor map the proposed change to that mechanism.",
+      "It does not account for the negative evidence: case-00008 compile_error and cases-00005/00011/00010 valid_no_improvement. Code generation risks copying or reusing rejected approaches.",
+      "The falsification test is too generic: \"Strict sandbox evaluation must improve without regressions\" lacks target n ranges, score/regression thresholds, runtime limits, validity checks, and exact acceptance criteria.",
+      "The plan is not concrete or safety-bounded enough for code generation; it does not specify the module-level change, the evidence-bounded parameter limits, or how to avoid the verified-lesson failure modes of broadening rotation modes, increasing optimizer budgets, or adding unvalidated seeds."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00005",
+    "case-00008",
+    "case-00011",
+    "case-00010"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case-00001 accepted a narrow mechanism: add rotated_grid_seed with certified disjoint rotated grid seeds and pass at most one extra seed into the existing LBFGS pool for selected n, keeping the normal optimizer budget. It produced score_delta +0.123 with sparse per-n gains (27,38,52,66,83,84,145,150-153). Negative case-00013 added global _tighten_scaled_seed to every rotated seed and was rejected as valid_no_improvement. Negative case-00005 broadened rotated modes to n<=140 and increased extra LBFGS seeds to 2 and was rejected as valid_no_improvement. Negative case-00015 and case-00014 are compile_error/zero_valid failures caused by truncating/emptying algorithm.py, not evidence about seed-search mechanisms. Current runtime has 200 valid puzzles and no timeout, but per-seed accepted_improvements are 0 and many expensive phases (frame_generation, angle_lp_search, lbfgsb_search, penalty_compact, small_gap_seed_family) show valid calls with no acceptance. This is closest to valid_no_improvement, with many silent_noop phases relative to acceptance, not zero_valid and not timeout.",
+    "failure_diagnosis": "valid_no_improvement: the current run is valid and not timed out, but the supplied phase/seed records show zero accepted improvements despite many valid calls. Some phases are silent_noop with respect to acceptance. The negative broad/tightening variants also show valid_no_improvement. The compile-error negatives are zero_valid and should not be copied. No timeout or interaction_regression is established by the supplied current report; the main failure is expending broad search effort without converting seeds into accepted gains.",
+    "transferable_mechanism": "Generate a small set of certified feasible structured seeds for selected gap-prone n and feed only a very limited number, ideally one, into the existing local optimizer. Keep the existing optimizer budget and acceptance policy; do not globally tighten all seeds, do not broaden rotation modes, and do not increase seed counts or search budgets without controlled evidence.",
+    "applicability": "Most applicable to small-to-moderate n where gaps are largest (n=2,3,5,6,7,10,11,12,17,18,19,26 and similar) and to the positive-case n values where sparse gains were observed (27,38,52,66,83,84,145-153). The current report already has a small_gap_seed_family phase, but it has no accepted improvements; the transferable change is the narrow certified rotated-seed injection with strict count limits, not broad expansion.",
+    "proposed_change": "Add or restore a rotated_grid_seed constructor as a narrow certified seed family for a targeted n set, and when time_left is sufficient, pass at most one non-duplicate certified extra seed into the existing LBFGS seed pool for those n. Preserve the parent max_lbfgs budget, do not add global _tighten_scaled_seed, do not expand rotation modes beyond the targeted few, and do not increase penalty/frame/angle budgets. If small_gap_seed_family already exists, instrument it and test whether the certified rotated seed variant is the missing accepted path.",
+    "expected_effect": "Small, sparse score improvement concentrated on a few targeted n, similar in scale to the accepted +0.123 case, with most n unchanged and no broad improvement. If the current parent already covers these cases, the expected effect may be zero; that must be tested rather than assumed.",
+    "main_risk": "The extra seed may displace existing LBFGS seeds or consume time and cause an interaction_regression on n that are already optimal or near-optimal. Globalizing the seed family, tightening all seeds, or broadening modes/budgets is likely to reproduce the negative valid_no_improvement cases.",
+    "falsification_test": "Run a controlled A/B comparison with the same seed schedule and budget: if the targeted n show no per_n_gain and accepted count remains zero, or if any targeted n worsens or times out versus the parent, the narrow-seed hypothesis is falsified. If broad mode/budget expansion matches or beats the narrow version, the transferable-mechanism claim is also falsified.",
+    "lesson": {
+      "statement": "A certified narrow small-n seed family passed in very limited number to an existing local optimizer can yield sparse square-packing gains; global seed tightening or broad mode/budget expansion is not sufficient and can waste effort.",
+      "scope": "Square-packing search runs with 200 valid puzzles, no timeout, largest gaps concentrated at small n, and broad existing phases showing near-zero accepted improvements.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00013",
+    "case-00015",
+    "case-00005",
+    "case-00014"
+  ]
+}

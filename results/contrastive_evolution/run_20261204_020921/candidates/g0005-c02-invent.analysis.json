@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case-00006 accepted a tiny global improvement by relaxing the skip condition for the existing frame-seed sweep only for small n with a visible normalized gap (n <= 60 and best_side > 1.08*sqrt(n)). Negative case-00010 tried to extend the same frame-sweep mechanism to mid-n with extra time budgets and was rejected as valid_no_improvement. Negative case-00002 added compressed incumbent seeds for LBFGS and was also valid_no_improvement. Negative case-00017/case-00014 are compile errors and provide no mechanism evidence. The current score report has 200 valid puzzles, no timeout, no exceptions, many phases executing, but 0 accepted improvements across all n. This is not zero_valid or silent_noop: the search runs, but it is overall valid_no_improvement. Largest gaps remain concentrated at small n: n=2 (0.414), n=6 (0.225), n=5 (0.211), n=10 (0.172), n=11 (0.172), n=3 (0.155), n=12 (0.155), etc. The current run already executes frame generation, diagonal-chain, diagonal-mix, angle-LP, LBFGSB, penalty, and repair phases on those small-n cases, yet none is accepted. This matches the lesson that broad extra sweeps are insufficient, while a narrow certified small-n seed family passed in very limited number to an existing local optimizer can produce sparse gains.",
+    "failure_diagnosis": "valid_no_improvement. The current search is not failing to run and is not timing out; it is spending substantial certified seed/frame/angle/local-optimizer effort on small-n gaps without adding a layout that survives the strict acceptance policy. The negative cases show that broadening the existing frame sweep to mid-n or adding compressed incumbent seeds as extra LBFGS seeds does not help. The positive case shows the useful regime is narrow: a certified construction path is enabled only when a small-n incumbent still has a visible normalized gap, and only the existing bounded search budget is used. The current report's concentration of remaining gaps at n=2,5,6,10,11,12 suggests the next test should not be more global frame volume, but one narrow certified small-n seed variant or one precise small-n gap repair passed in at most one non-duplicate copy to the existing LBFGS seed pool.",
+    "transferable_mechanism": "Target a verified narrow small-n regime with a large residual gap, generate a small number of certified overlap-free seeds from a deterministic or parameterized construction, and pass at most one non-duplicate seed into the existing local-refinement pool. Preserve the existing frame, penalty, angle, and LBFGS budgets; do not add global seed tightening, broad rotation-mode expansion, or extra frame sweeps for mid-n.",
+    "applicability": "Apply only to small-n cases where the current report shows large residual gaps and the base search already runs, for example n in {5,6,10,11,12} with best_side - sqrt(n) above a conservative threshold such as 0.15, and preferably start with n=6 because its current gap is among the largest. Do not apply to mid-n or to cases where the incumbent has no material normalized gap. Keep the number of injected seeds to at most one per n and do not extend the frame sweep deadline.",
+    "proposed_change": "Add a bounded small-n certified-gap seed phase. For the targeted small n set with large residual gap, build a few certified seeds from a row/column-balanced or rotated-grid family, reject any duplicate or overlapping layout, and append at most one non-duplicate certified seed to the existing LBFGS seed pool. Do not increase frame-generation, penalty_compact, angle_lp_search, or lbfgsb budgets, and do not add compressed-incumbent seeds. Instrument a phase such as small_n_certified_gap_seed with calls, valid, accepted, and per-n gain so the experiment can be falsified.",
+    "expected_effect": "At most a sparse, tiny score gain on one or two small-n cases; most n should remain unchanged. The intended effect is to improve one of the current largest gaps such as n=6 or n=5 without adding broad runtime cost elsewhere.",
+    "main_risk": "The seed family may produce valid seeds that are duplicate or already in the same basin, leading to valid_no_improvement and wasted LBFGS time. Expanding the targeted set too broadly would recreate the rejected case-00010 failure mode. There is also a risk of interaction regression if the extra seed displaces the base seed from the limited LBFGS seed pool.",
+    "falsification_test": "Run a controlled comparison over all 200 n with the same seeds and time budget. The hypothesis is falsified if the targeted small-n phase produces valid certified seeds but zero accepted improvements in the targeted n set, or if per-n gaps for the targeted n remain unchanged while runtime increases. It is also falsified if the only accepted improvements are outside the targeted small-n regime or if the change causes a regression in an untargeted n.",
+    "lesson": {
+      "statement": "In this square-packing search, broad frame/seed/optimizer expansion is not sufficient; narrow certified small-n seed injection with a strict one-seed budget and preserved existing budgets is the remaining mechanism worth testing for sparse gains.",
+      "scope": "Square-packing search runs with 200 valid puzzles, no timeout, no exceptions, 0 accepted improvements, and largest residual gaps concentrated at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00017",
+    "case-00010",
+    "case-00014",
+    "case-00002"
+  ]
+}

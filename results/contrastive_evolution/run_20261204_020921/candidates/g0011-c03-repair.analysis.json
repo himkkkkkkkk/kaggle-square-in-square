@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"The positive case (case-00027) is a global_improvement: it reuses the existing LP-compact pool as extra LBFGS seeds by lowering the gate from n>=20 to n>=3, while keeping the existing seed cap and time guard. The rejected valid_no_improvement cases (case-00039, case-00042) instead add broad/new seed families (CORNER_PLUS_NS and orbit_ring_seed) and produce no accepted gain. The compile_error cases (case-00035, case-00041) are invalid and not mechanism evidence. The current run is mostly valid_no_improvement: 200 valid puzzles, no timeout, no exceptions, many phases execute and generate valid seeds, but almost all n have accepted=0; only n=50 shows one isolated accepted improvement. Largest gaps remain at small n (n=2,6,5,10,11,3,12,17,...). This matches the contrast: broad/new seed generation is saturated, while capped reuse of already-validated LP/incumbent candidates into local refinement is the better-supported repair.\",\n  \"failure_diagnosis\": \"valid_no_improvement, not silent_noop, not zero_valid, not timeout, not interaction_regression. Phases such as frame_build, novel_seed, diagonal_mix_build, penalty_compact, angle_lp_search, and lbfgsb_search are called and often valid, so the search is executing; valid_puzzles=200 and no exceptions/time"
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00039",
+    "case-00035",
+    "case-00042",
+    "case-00041"
+  ]
+}

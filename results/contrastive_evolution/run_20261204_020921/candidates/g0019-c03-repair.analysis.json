@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case case-00027 changed only the LBFGS seed-admission gate from n>=20 to n>=3 for already-generated lp_pool seeds and was accepted with a small sparse score gain. Negative cases case-00071/case-00073 attempted broader defensive shape-normalization for residual_rotated_grid_seed and were rejected as valid_no_improvement, with the same residual_rotated_grid_seed IndexError still present; case-00072/case-00074 were compile_error from malformed broad edits. The current run is valid 200/200 with no timeout and zero accepted global improvements; it also shows residual_rotated_grid_seed IndexErrors repeatedly and residual_rotated_grid_family valid=0, while many other phases produce valid seeds but no accepted improvement. This is therefore primarily valid_no_improvement with a contained zero_valid/broken optional residual seed family, not a global crash or timeout. The strongest evidence-supported mechanism is the conservative LP-pool-to-LBFGS admission change, not a broad residual-seed rewrite.",
+    "failure_diagnosis": "The run is not failing validity or time: valid_puzzles=200, stopped_early=false, timeout_n=null, and total_score is nonzero. The problem is zero accepted improvements across n despite many valid seed/frame/compact phases. One concrete defect is residual_rotated_grid_seed raising IndexError('too many indices for array: array is 1-dimensional, but 2 were indexed') repeatedly, making residual_rotated_grid_family valid=0 for affected n. However the negative evidence shows that defensive shape-handling rewrites around this phase did not improve score and sometimes still left the same exception or caused compile errors. The dominant actionable gap is that existing LP compact seeds are likely not being offered to the existing LBFGS queue for small n where the largest gaps are concentrated. This is a valid_no_improvement / underused-existing-candidate failure, with a secondary zero_valid residual-seed phase that should not be expanded into a broad repair.",
+    "transferable_mechanism": "Use a bounded subset of already-generated LP compact seeds as additional seeds for the existing LBFGS local optimizer in small-n / visible-gap cases, while preserving max seed caps, existing budgets, and the time_left guard. This reuses existing candidates rather than adding new broad seed families or rewriting shape handling in the broken residual seed phase.",
+    "applicability": "Applies to square-packing runs with valid_puzzles=200, no timeout, zero accepted improvements, active but non-accepting seed/frame phases, LP compact producing valid candidates, and residual gaps concentrated at small n. It is less applicable if lp_pool is empty, if runtime is tight, or if the LBFGS seed list is already saturated by better candidates. The negative residual-shape-rewrite cases are explicitly not applicable as the primary mechanism.",
+    "proposed_change": "Make one conservative change in the LBFGS seed-admission condition: where lp_pool seeds are appended to lbfgs_seeds when time_left() permits, lower the n threshold from n>=20 to n>=3, preserving the existing max_lbfgs+2 cap and all other budgets. Do not combine this with a broad defensive rewrite of residual_rotated_grid_seed; leave that broken optional phase isolated unless separately proven safe.",
+    "expected_effect": "A small sparse score improvement on small-n high-gap cases if the LP compact pool contains useful non-duplicate candidates, similar in scale to the accepted positive case rather than a large jump. Valid count should remain 200 and runtime impact should be limited by the existing cap and time_left guard.",
+    "main_risk": "The LP compact seeds may be noisy or duplicate existing LBFGS seeds, adding runtime and potentially crowding out better seeds within the capped list, producing no accepted improvement. The residual_rotated_grid_seed IndexErrors will remain if the optional broken phase is not repaired, so this change should be judged only on the LBFGS admission mechanism.",
+    "falsification_test": "Run a controlled A/B test with the same seeds, budgets, and caps, changing only the lp_pool->lbfgs_seeds threshold from n>=20 to n>=3. If valid_puzzles remains 200 but total score does not increase, or if per-n high-gap small cases do not improve, or if runtime grows materially without accepted improvements, then reject the hypothesis. If any gain only appears for n>20 or depends on additional seed/budget expansion, the proposed mechanism is not supported.",
+    "lesson": {
+      "statement": "In valid square-packing search runs with zero accepted improvements and residual gaps at small n, exposing a bounded subset of already-generated LP compact seeds to the existing LBFGS queue for small n is a conservative transferable mechanism that can yield sparse gains; broad defensive rewrites of residual_rotated_grid_seed are not supported by negative evidence.",
+      "scope": "Square-packing search experiments with valid 200/200 runs, no timeout, no global accepted improvements, many valid but non-accepting phases, LP compact candidates available, and residual gaps concentrated at small-to-mid n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00071",
+    "case-00074",
+    "case-00073",
+    "case-00072"
+  ]
+}

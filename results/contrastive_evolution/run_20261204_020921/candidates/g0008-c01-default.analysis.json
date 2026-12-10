@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case-00001 accepted a conservative rotated-grid seeding mechanism: certified rotated grid seeds were generated, ingested as novel seeds, and at most one non-duplicate rotated seed was added to the LBFGS seed list for targeted n, while existing budgets were preserved. That produced sparse per-n gains and score_delta +0.123. The current run is valid (200/200) with no timeout and no exceptions, but accepted_improvements=0 across all n; broad phases such as frame_build, angle_lp_search, penalty_compact, lbfgsb_search, row_rotated_generation, and small_gap_seed_family execute many valid calls yet yield zero accepts. Current largest gaps are concentrated at small n: 2,6,5,10,11,3,12,17,18,7,19,26. Current stats do not show a rotated-grid generation/acceptance contribution, and the observed LBFGS activity is not converting seeds into accepted improvements.",
+    "failure_diagnosis": "valid_no_improvement. The run is compile-valid, produces valid layouts for all 200 n, has no timeout and no exceptions, but the search machinery is saturated with zero accepted improvements. This is not zero_valid, not timeout, not compile_error, and there is no evidence of an interaction regression beyond failure to improve. The negative compile_error cases show that complex direct_small/direct_small_compact additions are risky; the positive evidence points instead to a small certified seed-injection mechanism into LBFGS.",
+    "transferable_mechanism": "Narrow, certified feasible seed family plus strict local-optimizer injection: generate a small number of overlap-free rotated-grid seeds, ingest them as novel seeds, and pass at most one non-duplicate seed into the existing LBFGS seed list for targeted high-gap n, without increasing global optimizer budgets or broadening rotation modes. The mechanism is certified seeding under a strict one-extra-seed budget, not a broad optimizer/budget expansion.",
+    "applicability": "Applies to square-packing runs with all n valid, no timeout/exceptions, accepted_improvements=0, existing broad phases already active, and largest gaps concentrated at small or moderately small n. It is less applicable if the current code already reliably injects such certified rotated seeds or if runtime budget is already saturated.",
+    "proposed_change": "Add a compile-checked rotated_grid_seed(n, rng, mode) helper with a small fixed set of rotation modes and an expansion loop ending in is_overlap_free certification. Add a guarded phase for targeted high-gap n (e.g. the current small-n gaps such as 2,3,5,6,7,10,11,12,17,18,19,26 or closely justified subset) that collects valid seeds into a rotated_pool. In the existing LBFGS seed-selection block, append at most one non-duplicate rotated_pool seed when time remains, preserving the current max_lbfgs and all other phase budgets. Avoid the broad direct_small_compact implementation pattern that appears in rejected compile_error cases.",
+    "expected_effect": "At most sparse accepted improvements and a small positive score_delta on targeted high-gap n; otherwise neutral. It should not materially increase runtime because the seed count and extra LBFGS starts are strictly bounded.",
+    "main_risk": "The mechanism may be a no-op if the existing program already contains an equivalent rotated-grid path or if the one extra LBFGS seed is almost always dominated by existing seeds. A poorly implemented helper or broad direct-small addition risks compile_error or wasted runtime, as seen in negative cases.",
+    "falsification_test": "Run a controlled test of only the narrow certified rotated-grid seed injection while preserving all existing budgets. If the candidate remains valid at 200/200, has no timeout/compile error, produces accepted_improvements=0, and yields score_delta <= 0 with no per-n improvement on the targeted high-gap n, then the hypothesis is falsified. If gains appear only after unrelated broad budget or mode expansion, the specific rotated-grid injection mechanism is not supported.",
+    "lesson": {
+      "statement": "In a valid 200/200 square-packing run with no timeout, zero accepted improvements, and residual gaps concentrated at small n, the best-supported next mechanism is a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted n; broad direct-small expansions or optimizer-budget increases are not supported and carry compile/runtime risk.",
+      "scope": "Square-packing search runs with valid puzzles=200, no timeout/exceptions, accepted_improvements=0, existing broad phases active but non-accepting, and largest gaps concentrated at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00028",
+    "case-00013",
+    "case-00025",
+    "case-00021"
+  ]
+}

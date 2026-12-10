@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case case-00001 shows a certified rotated-grid seed family was useful only when it was actually passed into extra LBFGS capacity: max_lbfgs was modestly increased for n<=30/n<=70 and at most one rotated seed was added to lbfgs_seeds, producing sparse per-n gains. Negative case case-00045 targeted a similar rotated seed set but explicitly kept max_lbfgs unchanged and was rejected as valid_no_improvement; its seeds did not convert into accepted score gains. Compile-error negatives are not mechanism evidence and should not be copied. The current run is closer to case-00045 than case-00001: it executes many valid phases and even records rotated_grid_bridge attempted=1, enqueued=1, accepted=1 internally, but every top-level accepted_improvements is 0 and lbfgsb_search is valid with accepted=0. Thus the bridge is not converting to an actual score improvement; it is an internal enqueue, not an accepted layout improvement. This is valid_no_improvement, not zero_valid (valid_puzzles=200), not timeout (stopped_early=false, no timeout), and not silent_noop because phases have calls/valid counts. There is no supplied baseline showing score regression, so interaction_regression is not established; the observed issue is interaction non-conversion between rotated_grid_bridge and LBFGS/acceptance.",
+    "failure_diagnosis": "valid_no_improvement: 200/200 valid puzzles, no timeout, no exceptions, and broad phases with valid calls, but accepted_improvements=0 across the run. The rotated_grid_bridge phase accepts/enqueues a seed for many n, yet lbfgsb_search remains valid-but-unaccepted, so the bridge does not reduce best_side or trigger global acceptance. Largest gaps remain at small n (2,6,5,10,11,3,12,17,18,7,19,26), matching the known stuck small-n regime. This is not silent_noop because phases are actually called and return valid counts; it is not zero_valid; it is not timeout; and it is not proven interaction_regression because no worsening baseline is supplied.",
+    "transferable_mechanism": "A certified rotated-grid seed is useful only if it is consumed as a real, bounded local-refinement start for targeted high-gap small n. Merely enqueuing it, recording an internal bridge acceptance, or keeping the same effective LBFGS seed capacity can leave the score unchanged. The transferable mechanism is: narrow target set + overlap-free/duplicate-checked seed + at most one actual extra LBFGS start + strict deadline, with no broad phase or mode expansion.",
+    "applicability": "Target only fixed small-n high-gap cases from the current largest_gaps, e.g. {3,5,6,7,10,11,12,17,18,19,26}, where rotated-grid/bridge activity already occurs. Do not apply to all n and do not broaden rotation modes. Preserve existing phase budgets except for at most one extra LBFGS start on these targets when time_left is sufficient.",
+    "proposed_change": "Keep all existing phases and budgets. For n in ROTATED_TARGET_NS={3,5,6,7,10,11,12,17,18,19,26}, when rotated_grid_bridge produces a certified overlap-free seed, consume that exact seed directly in the LBFGS seed list as at most one extra start: require not allclose to existing lbfgs_seeds and layout_side(s) < best_side*1.55+1.0; allow max_lbfgs+1 only for these target n and only when time_left()>1.25. If the bridge already enqueued the seed, use the enqueued copy and skip duplicate enqueue. Do not increase max_lbfgs globally, do not add new broad seed phases, and do not edit by deleting large blocks.",
+    "expected_effect": "Sparse accepted improvements on the targeted small-n gaps, especially n=6,10,11,12,17,18,19,26, with small best_side reductions and positive score delta if the extra LBFGS start is actually used. No expected effect on non-target n and no change to validity or timeout behavior.",
+    "main_risk": "The extra LBFGS start may still be filtered, duplicate an existing seed, or fail to beat the incumbent, yielding another valid_no_improvement. A too-broad or global max_lbfgs increase could waste time and interact badly with other phases. Syntax/compile risk exists if the edit is too large, as shown by negative compile-error cases.",
+    "falsification_test": "Run the full 200-puzzle evaluation with no timeout and valid_puzzles=200. The hypothesis is falsified if, after the change, target n best_side values remain unchanged and accepted_improvements stays 0 while all non-target phases/budgets are unchanged, especially if logs show the bridge seed was actually included as an extra LBFGS start. It is also falsified/rejected if the change causes compile_error, zero_valid, timeout, or a lower total_score than the current run.",
+    "lesson": {
+      "statement": "For this square-packing search, a certified rotated-grid seed must be converted into at most one actual extra LBFGS start on a narrow set of high-gap small n; enqueuing it or recording an internal bridge acceptance without extra refinement capacity is valid_no_improvement.",
+      "scope": "Square-packing search runs with valid_puzzles=200, no timeout, zero accepted improvements, and existing rotated/bridge phases returning valid but non-accepting calls.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00061",
+    "case-00045",
+    "case-00057",
+    "case-00049"
+  ]
+}

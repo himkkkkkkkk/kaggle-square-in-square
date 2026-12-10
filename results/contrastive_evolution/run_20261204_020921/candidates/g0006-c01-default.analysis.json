@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current run is a valid_no_improvement case: 200/200 puzzles valid, no timeout, no exceptions, but accepted_improvements=0 everywhere. It is not zero_valid (many n produce valid seeds, e.g. n=5 valid_seeds=77, n=10 valid_seeds=69, n=3 valid_seeds=38), not timeout (per-n elapsed typically 2-5s and no timeout flag), and not silent_noop (many phases are called: lbfgsb_search, penalty_compact, frame_build, diagonal_mix_build, etc.). The problem is that generated valid seeds are not being certified into better incumbents. Positive case-00001 shows an accepted global improvement from a narrow rotated_grid_seed family plus at most one non-duplicate extra seed passed into the LBFGS pool for 3<=n<=80, with score_delta 0.123. Negative case-00013 shows valid_no_improvement from adding _tighten_scaled_seed/row_rotated-like machinery, so seed tightening or broad similar seed expansion is insufficient. Negative cases-00017/19/20 are compile_error failures and should not be copied; they reinforce that the next change must be small and syntactically complete.",
+    "failure_diagnosis": "valid_no_improvement. The run is valid and active, but no phase converts valid seeds into accepted improvements. The largest gaps are concentrated at small n: n=2 gap 0.4142, n=6 gap 0.2247, n=5 gap 0.2107, n=10 gap 0.1723, n=11 gap 0.1719, n=3 gap 0.1547, n=12 gap 0.1547, n=17 gap 0.1416, n=18 gap 0.1368, n=7 gap 0.1339, n=19 gap 0.1208, n=26 gap 0.1193. Existing small_gap_seed_family and row_rotated_generation phases are valid but accepted=0. This is not interaction_regression because there is no timeout/exception and validity remains 200; it is a missed-acceptance problem.",
+    "transferable_mechanism": "Use a deterministic certified rotated-grid seed constructor: start from grid_layout(n), rotate alternating/selected squares by ±π/4 or π/2, expand scale until is_overlap_free, then center/wrap. Pass a very limited number of such certified seeds, preferably at most one non-duplicate, into the existing LBFGS seed pool for targeted small n. The mechanism is not global tightening, not broad budget expansion, and not another unvalidated seed family; it supplies a feasible non-grid small-n configuration that local refinement can compact.",
+    "applicability": "Apply when a default-role square-packing run has 200 valid puzzles, no timeout, no exceptions, accepted_improvements=0, and largest gaps concentrated at small n. Target n=3,5,6,7,10,11,12,17,18,19,26 or a narrow 3<=n<=30 set; optionally extend to 3<=n<=80 only if runtime permits. Do not apply as a broad all-n replacement, do not add _tighten_scaled_seed, and do not increase global optimizer budgets.",
+    "proposed_change": "Add a complete syntactically valid rotated_grid_seed(n, rng, mode) helper with a small set of rotation modes (e.g. modes 0-4/5), an expansion loop over scales from 1.0 to 4.0, and is_overlap_free certification before returning. Add a guarded phase for targeted small n before LBFGS: collect valid rotated seeds into rotated_pool. In the LBFGS seed-selection block, if time_left()>1.25 and rotated_pool is non-empty, append at most one non-duplicate rotated_pool seed to lbfgs_seeds. Preserve the existing max_lbfgs and all other phase budgets. Keep the diff small and compile-checked.",
+    "expected_effect": "Sparse but real improvements on some targeted small n, with accepted_improvements becoming nonzero. The gain should be modest and concentrated in the same small-n regime highlighted by the largest-gap list; large-n behavior should stay unchanged. If it reproduces the positive case mechanism, the score may rise by a small fraction, but not by broad all-n gains.",
+    "main_risk": "The rotated-grid family may be redundant with existing row_rotated_generation/small_gap_seed_family and could produce another valid_no_improvement run. The extra LBFGS start could consume time and displace a better existing seed. An incomplete implementation could cause compile_error, which the negative cases show is fatal.",
+    "falsification_test": "Run a controlled comparison with only the narrow rotated_grid_seed phase and at-most-one extra LBFGS seed for the targeted small n. If the run still has 200 valid puzzles, no timeout, no exceptions, and accepted_improvements=0, or if no per-n improvement appears in the targeted largest-gap n across repeated seeds, the hypothesis is falsified. If the new phase is never valid or causes timeout/compile_error, it is also falsified.",
+    "lesson": {
+      "statement": "A narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted small n can convert valid but stuck square-packing runs into sparse accepted improvements; global seed tightening or broad budget expansion is not sufficient.",
+      "scope": "Square-packing search runs with 200 valid puzzles, no timeout, no exceptions, accepted_improvements=0, largest gaps concentrated at small n, and existing row_rotated/small_gap phases showing zero acceptance.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00017",
+    "case-00013",
+    "case-00020",
+    "case-00019"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"Current run is valid 200/200 with no timeout and no exceptions, but it is near-silent: broad phases execute and return many valid candidates, yet accepted improvements are almost zero. frame_build is 100/100 valid per instance with accepted=0; angle_lp_search, penalty_compact, and lbfgsb_search are active and valid but accept=0 almost everywhere; only n=50 shows accepted_improvements=1. There is no rotated_grid_generation phase in the reported phases. This resembles the pre-positive parent more than positive case-00001, which added a bounded rotated_grid_seed helper plus a rotated_pool seed phase for 3<=n<=80, ingested certified overlap-free seeds, and allowed one extra rotated seed into LBFGS, yielding +0.123 score and accepts at n=27,38,52,66,83,84,122,145,150-153. Negative case-00045 used a similar rotated-grid idea but restricted it to ROTATED_TARGET_NS, suppressed row_rotated/small_gap seed paths, and did not increase the LBFGS start budget; it was valid 200/200 but valid_no_improvement. Negative case-00049 and case-00041 and case-00037 are compile-error failures and are not mechanism comparisons. The current evidence therefore points to valid_no_improvement with missing certified seed diversity, not zero_valid, timeout, or silent_noop.\",\n  \"failure_diagnosis\": \"valid_no_improvement. The search is valid and finishes within bounds, but the acceptance gate is saturated: most phase calls produce valid candidates with accepted=0, and only one accepted improvement appears at n=50. This is not a compile failure, zero-valid run, timeout, or interaction regression with exceptions. It is a search-diversity failure: existing frame, penalty, LP, and LBFGS phases are not converting their valid seeds into new incumbents, and the reported phases do not include the bounded rotated-grid seed family that was the distinguishing successful mechanism in the positive contrast.\",\n  \"transferable_mechanism\": \"Add a bounded, certified rotated-grid seed source and feed at most one such seed into the existing LBFGS start pool. The key contrast is not broad mode expansion: positive case-00001 paired rotated-grid seeds with extra LBFGS starts and gained sparse improvements, while negative case-00045 over-restricted the target set, suppressed existing seed-family paths, and produced no improvement. The transferable mechanism is a small certified seed-family injection that preserves existing row_rotated/small_gap/frame pools and avoids a global optimizer-budget or broad-target expansion.\",\n  \"applicability\": \"Applies when a square-packing run is valid 200/200, not timed out,"
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00049",
+    "case-00045",
+    "case-00041",
+    "case-00037"
+  ]
+}

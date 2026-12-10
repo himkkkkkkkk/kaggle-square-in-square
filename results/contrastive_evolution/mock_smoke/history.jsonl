@@ -1,0 +1,2 @@
+{"generation": 0, "candidate": "initial", "score": 11.729745425270885, "valid": 1, "sizes": [19]}
+{"generation": 1, "offspring": 1, "role": "default", "parent_id": "initial", "case_id": "case-00001", "candidate": "g0001-c01-default.py", "status": "rejected", "failure": "geometry_invalid", "score_delta": 0.0, "per_n_gain": {}, "score": 11.729745425270885, "accepted": false, "elapsed": 2.403678112000307}

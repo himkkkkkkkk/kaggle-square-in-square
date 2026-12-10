@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"The positive case (case-00016) used a narrow, additive, time-boxed small-gap seed family for fixed high-gap n: generate/certify row- and column-shifted/rotated candidates from the existing grid constructor, filter by overlap-free and layout_side, and pass at most one or two candidates into the existing local optimizer without changing global budgets. It produced only a tiny but real accepted gain (n=50, score_delta~5.28e-7). The current run is different in mechanism: it already has many active phases (frame_generation/build, angle_lp_search, penalty_compact, diagonal_mix, lbfgsb_search, small_gap_seed_family, etc.) with many valid calls and valid seeds, but accepted_improvements=0 for every n and accept calls have valid=0. The negative cases are either compile errors (direct_small implementations) or a rejected broad small-gap sweep/max_lbfgs-cap extension with valid_no_improvement; those do not support adding broader phase volume or changing budgets. Thus the useful contrast is narrow certified seed-to-local-optimizer transfer versus broad valid-but-non-accepting phase activity.\",\n  \"failure_diagnosis\": \"valid_no_improvement. The report has valid_puzzles=200, stopped_early=false, timeout_n=null, no exceptions, and substantial valid phase activity, so it is not zero_valid, timeout, or compile failure. It is also not a pure silent_noop overall because many phases execute and produce valid seeds; however, the accept phase records valid=0 and accepted=0 everywhere, and all per-instance accepted_improvements are 0. Occasional empty-phase runs (e.g. perfect-square n) are secondary skips, not the main failure. The main failure is that valid candidate generation is not converting into accepted improvements, especially for the largest-gap small n (2,5,6,10,11,12,17,18,19,26). The existing small_gap_seed_family is called and mostly valid but accepted=0, so either its seeds do not beat the incumbent, are filtered out by layout_side/allclose checks, or do not reach LBFGS as a single additional seed. There is no evidence for interaction_regression beyond saturation/ineffective transfer.\",\n  \"transferable_mechanism\": \"A narrow certified seed-transfer mechanism: target only the highest-gap small n, generate a small bounded set of feasible seeds using the existing grid/row/column/rotation constructors, rank by layout_side, and inject at most one novel, strictly promising seed into the existing local optimizer/repair path. The mechanism is not 'more phases' or 'larger optimizer budget'; it is controlled conversion of a certified seed into one extra local search start, with explicit filtering and no global mode/budget expansion.\",\n  \"applicability\": \"Applicable to this run because it has 200 valid puzzles, no timeout, no exceptions, zero accepted improvements, largest gaps concentrated at small n, and an existing small_gap_seed_family that is valid but non-accepting. Less applicable to compile-error failures or to runs where the bottleneck is already known to be validation/timeout. It should not be combined with broad small-gap sweeps, max_lbfgs increases, or unvalidated compressed incumbent seeds.\",\n  \"proposed_change\": \"Refactor the existing small_gap_seed_family transfer point instead of adding another broad generator. For target n only (prefer the observed high-gap set {2,3,5,6,10,11,12,17,18,19,26}), keep candidate generation bounded, certify overlap-free candidates with is_overlap_free, reject candidates that are allclose to any incumbent or not better than the current small-gap threshold, rank by layout_side, and append at most one best candidate to lbfgs_seeds. Add instrumentation counts for generated/filtered/injected seeds and for whether that candidate is actually consumed by lbfgsb_search. Do not change max_lbfgs, global rotation modes, compressed incumbent logic, or the budgets of frame/diagonal/penalty phases. Skip the transfer explicitly when no target n exists or time_left is low.\",\n  \"expected_effect\": \"If t"
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00016",
+  "negative_cases": [
+    "case-00024",
+    "case-00023",
+    "case-00020",
+    "case-00008"
+  ]
+}

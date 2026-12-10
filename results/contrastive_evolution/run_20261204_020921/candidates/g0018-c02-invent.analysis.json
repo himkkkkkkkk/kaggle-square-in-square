@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive case-00006 is the only accepted mechanism: it reactivates a bounded frame sweep when a certified structured hit still leaves a visible normalized gap for n<=60, yielding a tiny but real n=50 gain. Negative cases-00066 and -00058 are valid_no_improvement results from narrowing/removing wider mid-n frame-gap gates; negative cases-00054 and -00050 are compile errors and provide no search-mechanism evidence. The current run is valid 200/200 with no timeout and no exceptions, but accepted_improvements=0 across n. Many phases are active and produce valid artifacts: frame_build 100 valid, novel_seed many valid, penalty_compact/LBFGSB called, rotated_grid_bridge enqueues one seed on several n. The bottleneck is therefore not a total lack of valid seeds or a zero-valid run; it is failure to convert existing valid seeds/local searches into certified global improvements. The current single rotated-grid bridge is consistent with lesson-0015: one bridge seed enqueued into LBFGS is insufficient.",
+    "failure_diagnosis": "valid_no_improvement. The run is not silent_noop: phases have nonzero calls and many valid seeds/builds. It is not zero_valid: 200 puzzles are valid. It is not timeout and has no exceptions. The failure mode is that broad seed/frame/LP/penalty/LBFGSB activity, including a single rotated_grid_bridge enqueue, does not yield accepted global improvements; existing valid seeds are not producing certified smaller sides.",
+    "transferable_mechanism": "Use a narrow, certified, gap-gated seed family rather than broad budget expansion. The evidence favors small, targeted injections that are ingested early into the existing seed pool and passed sparingly to the existing LBFGSB/local refinement, with existing budgets preserved. Lesson-0015 specifically indicates that a single rotated-grid bridge is insufficient; a small multi-mode rotated-grid seed family targeted at visible normalized gaps is the more transferable mechanism to test.",
+    "applicability": "Apply only where the incumbent still shows a normalized gap, e.g. small-to-mid n with best_side > 1.06*sqrt(n) or n in the observed high-gap set plus nearby n<=80. Do not globally broaden frame/LP/optimizer budgets. Keep the family hard-capped and preserve all existing phase budgets.",
+    "proposed_change": "Add a hard-capped multi-mode certified rotated-grid seed family. For selected gap n, derive at most 4 modes from the current best layout/incumbent orientation (e.g. small bounded rotations around the incumbent frame, not arbitrary global rotation expansion), reject overlap, ingest all valid family members early via ingest_seed(novel=True), and enqueue at most one best new family member into the existing LBFGSB pool. Cap generation to a few calls per selected n and only for a small set of n with visible normalized gap. Do not increase broad frame or penalty budgets and do not copy negative-case code.",
+    "expected_effect": "Sparse accepted improvements on a few small-to-mid gap n, with negligible score increase but higher accepted-improvement conversion than the current single rotated_grid_bridge. Runtime should remain near current levels because the family is tiny and gated to residual-gap cases.",
+    "main_risk": "The family may be redundant with frame_generation/small_gap_seed_family/rotated_grid_bridge, producing valid but non-improving seeds and adding overhead or displacing LBFGSB budget. If the gate is too broad it can cause interaction_regression or timeout; if too narrow it may be a no-op.",
+    "falsification_test": "Run a controlled 200-puzzle comparison against the current program with identical seeds and preserved budgets. If the multi-mode rotated-grid family adds no accepted improvements and no nonzero score_delta on any n, or if its seeds are valid but never enqueued/never accepted, or if it increases runtime materially without gain, the hypothesis is falsified.",
+    "lesson": {
+      "statement": "In valid square-packing search runs with many active but non-accepting phases and zero accepted improvements, broad budget expansion and single bridge seeds are not sufficient; a hard-capped multi-mode certified rotated-grid seed family, ingested early only for visible residual-gap n and passed sparingly to the existing local optimizer, is the appropriate next conservative mechanism to test.",
+      "scope": "Square-packing search with valid_puzzles=200, no timeout, no exceptions, zero accepted improvements, many valid seeds/frame builds, and residual normalized gaps concentrated at small-to-mid n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00066",
+    "case-00054",
+    "case-00058",
+    "case-00050"
+  ]
+}

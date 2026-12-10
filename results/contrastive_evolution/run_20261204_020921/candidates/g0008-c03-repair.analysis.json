@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current report is valid_no_improvement: valid_puzzles=200, stopped_early=false, timeout_n=null, no exceptions, accepted_improvements=0 for every n. This resembles rejected valid_no_improvement cases (case-00023 broadened gap sweep; case-00030 targeted disabling of existing seed injections) and differs from accepted repair case-00027, whose only accepted change widened the existing LP-pool admission guard from large n (n>=20) to n>=3 while preserving the existing LBFGS cap/time checks. The positive mechanism is narrow certified pool-seed injection into an already-running local optimizer, not broad direct compaction or budget expansion.",
+    "failure_diagnosis": "valid_no_improvement. The search is fully valid and not timing out, but broad frame/seed/optimizer/compaction phases are active yet produce zero accepted improvements. Residual largest gaps concentrate at small n (2,6,5,10,11,3,12,17,18,7,19,26). The report does not show zero_valid, silent_noop, timeout, or interaction_regression as the primary failure; several phases are valid but non-accepting, suggesting the current seed admission schedule excludes a useful small-n seed source rather than a compile/runtime failure.",
+    "transferable_mechanism": "When an auxiliary compact/LP pool already produces valid but unused seeds, admitting at most one non-duplicate certified seed from that pool into the existing LBFGS seed-selection block for otherwise under-served small n can turn a valid-but-stuck run into sparse local improvements. The mechanism depends on preserving current max_lbfgs, time gates, overlap checks, side thresholds, and duplicate checks; it is not equivalent to broadening direct-small optimization or the gap sweep.",
+    "applicability": "Applies to this square-packing search when valid_puzzles=200, no timeout/exceptions, accepted_improvements=0, largest gaps at small n, and lp_compact/lbfgsb_search phases are running while admission of lp_pool seeds is restricted to larger n. It should be skipped if lp_pool is empty, time_left is below the existing threshold, or max_lbfgs+2 is already reached.",
+    "proposed_change": "In the existing LBFGS seed-selection block, change the LP-pool guard from `if n >= 20 and lp_pool and time_left() > 1.30:` to `if n >= 3 and lp_pool and time_left() > 1.30:`. Keep the existing loop unchanged: break when len(lbfgs_seeds) >= max_lbfgs + 2, require is_overlap_free(tol=1e-6), require layout_side below the existing threshold, require not np.allclose to prior seeds, append at most the first valid seed, and break. Do not change max_lbfgs, do not add direct_small_compact, do not widen gap_sweep, and do not disable other seed injections.",
+    "expected_effect": "Sparse positive effect at most: one or a few small-n cases may receive a better LBFGS start and reduce final side, potentially yielding a small accepted score delta. Most n should remain unchanged; the change should be nearly zero-runtime and should not affect validity unless added seeds are poor.",
+    "main_risk": "The lp_pool seed may be valid but low quality or effectively duplicative, consuming one of the limited extra LBFGS starts and displacing a better seed; this can add runtime or cause no improvement. The existing cap, time gate, overlap check, side threshold, and duplicate check limit but do not eliminate this risk.",
+    "falsification_test": "Run the 200-puzzle benchmark under the same seed/conditions with only this guard change. The hypothesis is falsified if the run remains valid with zero accepted improvements and no per-n side reduction versus baseline, or if validity drops, exceptions/timeouts appear, or lp_pool seeds are not admitted because of constraints. It is supported only if a sparse accepted improvement or reproducible per-n side reduction appears while other budgets are preserved.",
+    "lesson": {
+      "statement": "In valid 200/200 no-timeout square-packing runs with zero accepted improvements and largest gaps at small n, the best-supported repair is to let the existing LBFGS seed-selection block admit at most one certified non-duplicate seed from an already-computed LP/compact pool for small n (for example widening the LP-pool guard from n>=20 to n>=3) while preserving all existing caps and budgets; broad direct-small optimization, gap-sweep expansion, or disabling existing seed injections is not supported.",
+      "scope": "Square-packing search experiments with valid_puzzles=200, no timeout/exceptions, accepted_improvements=0, active but non-accepting seed/frame/optimizer phases, and residual gaps concentrated at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00030",
+    "case-00029",
+    "case-00028",
+    "case-00023"
+  ]
+}

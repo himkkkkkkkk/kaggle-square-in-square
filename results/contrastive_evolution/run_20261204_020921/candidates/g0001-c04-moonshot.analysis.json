@@ -1,0 +1,30 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The proposed analysis is not a substantive analysis: comparison says the analyzer did not return valid JSON, raw_response is empty, and it provides no case IDs, diff summary, metrics, or mechanism-level reasoning.",
+      "The proposed_change is generic and unsupported: 'Make one conservative, evidence-bounded change' does not identify the accepted positive diff or explain why that specific change is conservative and evidence-bounded.",
+      "The falsification_test is too vague to gate code generation: 'Strict sandbox evaluation must improve without regressions' lacks explicit metrics, regression thresholds, negative-case checks, runtime constraints, and exception/validity requirements.",
+      "The analysis contradicts the evidence: the evidence includes a valid accepted positive case with score_delta 0.12306699737992233, valid=200, and no exceptions, plus rejected negative cases marked valid_no_improvement; the placeholder analysis ignores this and claims an invalid analyzer response.",
+      "Approving would allow code generation from a placeholder rather than a reviewed evidence-backed change; no evaluator modification or negative-case copying is proposed, but the proposal is insufficiently specified to approve."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The proposed analysis is not a substantive analysis: comparison says the analyzer did not return valid JSON, raw_response is empty, and it provides no case IDs, diff summary, metrics, or mechanism-level reasoning.",
+      "The proposed_change is generic and unsupported: 'Make one conservative, evidence-bounded change' does not identify the accepted positive diff or explain why that specific change is conservative and evidence-bounded.",
+      "The falsification_test is too vague to gate code generation: 'Strict sandbox evaluation must improve without regressions' lacks explicit metrics, regression thresholds, negative-case checks, runtime constraints, and exception/validity requirements.",
+      "The analysis contradicts the evidence: the evidence includes a valid accepted positive case with score_delta 0.12306699737992233, valid=200, and no exceptions, plus rejected negative cases marked valid_no_improvement; the placeholder analysis ignores this and claims an invalid analyzer response.",
+      "Approving would allow code generation from a placeholder rather than a reviewed evidence-backed change; no evaluator modification or negative-case copying is proposed, but the proposal is insufficiently specified to approve."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00003",
+    "case-00002"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The proposed analysis is not actionable: it states that the analyzer did not return valid JSON and provides an empty raw_response, so there is no structured comparison or concrete evidence-backed proposal to review.",
+      "The proposed_change is too vague: 'Make one conservative, evidence-bounded change' does not identify the module, function, condition, variables, or expected behavioral delta, so it cannot be safely converted to code.",
+      "The falsification_test is generic and non-specific: 'Strict sandbox evaluation must improve without regressions' lacks concrete success criteria, regression thresholds, per-n checks, compile checks, runtime limits, and required score/metric definitions.",
+      "The evidence supports only a very small accepted gain at n=50 (score_delta ~0.00034, per_n_gain only {'50': ...}); the positive case labels this as 'global_improvement', but the evidence does not establish global improvement across the n_set.",
+      "The proposed analysis does not map any claim to the supplied positive diff or explain why the specific condition `(not structured_hit) or (n <= 60 and best_side > 1.08 * math.sqrt(n))` is safe and evidence-bounded.",
+      "The negative cases show compile errors and valid-but-no-improvement outcomes from broad seed/constructor additions; the analysis does not explicitly guard against those failure modes or rule out unfocused expansion.",
+      "The analysis does not address whether the proposed change keeps budgets bounded or avoids regressions from extra frame sweeps, even though the positive evidence includes substantial phase runtime and only sparse accepted improvements."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The proposed analysis is not actionable: it states that the analyzer did not return valid JSON and provides an empty raw_response, so there is no structured comparison or concrete evidence-backed proposal to review.",
+      "The proposed_change is too vague: 'Make one conservative, evidence-bounded change' does not identify the module, function, condition, variables, or expected behavioral delta, so it cannot be safely converted to code.",
+      "The falsification_test is generic and non-specific: 'Strict sandbox evaluation must improve without regressions' lacks concrete success criteria, regression thresholds, per-n checks, compile checks, runtime limits, and required score/metric definitions.",
+      "The evidence supports only a very small accepted gain at n=50 (score_delta ~0.00034, per_n_gain only {'50': ...}); the positive case labels this as 'global_improvement', but the evidence does not establish global improvement across the n_set.",
+      "The proposed analysis does not map any claim to the supplied positive diff or explain why the specific condition `(not structured_hit) or (n <= 60 and best_side > 1.08 * math.sqrt(n))` is safe and evidence-bounded.",
+      "The negative cases show compile errors and valid-but-no-improvement outcomes from broad seed/constructor additions; the analysis does not explicitly guard against those failure modes or rule out unfocused expansion.",
+      "The analysis does not address whether the proposed change keeps budgets bounded or avoids regressions from extra frame sweeps, even though the positive evidence includes substantial phase runtime and only sparse accepted improvements."
+    ]
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00046",
+    "case-00042",
+    "case-00038",
+    "case-00049"
+  ]
+}

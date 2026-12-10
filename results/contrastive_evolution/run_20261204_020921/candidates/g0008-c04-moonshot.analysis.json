@@ -1,0 +1,36 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not valid actionable JSON: raw_response is empty and comparison is only an error string, so there is no concrete candidate to review.",
+      "The proposed_change 'Make one conservative, evidence-bounded change' is unspecified: no module, code location, seed family, target n set, budget, guard condition, or expected behavior is defined.",
+      "It does not connect the positive evidence case to a specific mechanism; the accepted small_gap_seed gain is not mapped to an implementable change.",
+      "The falsification test is non-operational: it gives no baseline, metric, expected per-n gain, regression threshold, runtime budget, or validity criteria.",
+      "It ignores the negative evidence that broad/direct small-n expansions and seed-selection rewrites were rejected for compile errors, no improvement, or regression risk; the generic wording does not rule those out.",
+      "No code diff or compile-safety plan is provided, so the proposal cannot be checked for copying negative/reference code, evaluator changes, or multi-module unfocused rewrites.",
+      "Generating code from this analysis would be under-specified and not supported by the evidence."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not valid actionable JSON: raw_response is empty and comparison is only an error string, so there is no concrete candidate to review.",
+      "The proposed_change 'Make one conservative, evidence-bounded change' is unspecified: no module, code location, seed family, target n set, budget, guard condition, or expected behavior is defined.",
+      "It does not connect the positive evidence case to a specific mechanism; the accepted small_gap_seed gain is not mapped to an implementable change.",
+      "The falsification test is non-operational: it gives no baseline, metric, expected per-n gain, regression threshold, runtime budget, or validity criteria.",
+      "It ignores the negative evidence that broad/direct small-n expansions and seed-selection rewrites were rejected for compile errors, no improvement, or regression risk; the generic wording does not rule those out.",
+      "No code diff or compile-safety plan is provided, so the proposal cannot be checked for copying negative/reference code, evaluator changes, or multi-module unfocused rewrites.",
+      "Generating code from this analysis would be under-specified and not supported by the evidence."
+    ]
+  },
+  "positive_case": "case-00016",
+  "negative_cases": [
+    "case-00028",
+    "case-00030",
+    "case-00031",
+    "case-00029"
+  ]
+}

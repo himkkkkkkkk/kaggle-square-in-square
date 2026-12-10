@@ -1,0 +1,18 @@
+[
+  {
+    "lesson_id": "lesson-0001",
+    "statement": "Mock candidates must not be treated as algorithmic evidence",
+    "polarity": "negative",
+    "scope": "offline smoke tests",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00001"
+    ],
+    "counter_cases": [
+      "case-00001"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  }
+]

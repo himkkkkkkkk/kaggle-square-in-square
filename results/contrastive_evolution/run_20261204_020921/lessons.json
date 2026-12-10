@@ -1,0 +1,284 @@
+[
+  {
+    "lesson_id": "lesson-0001",
+    "statement": "A single valid score report with nonzero gaps is insufficient to identify a mechanism-level improvement or regression; per-instance gaps can guide search allocation only when verified by a controlled comparison.",
+    "polarity": "neutral",
+    "scope": "square-packing search experiments with valid but suboptimal outputs",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00001",
+      "case-00001"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0002",
+    "statement": "Structured feasible seeding plus limited extra local optimization can improve a square-packing search, but increasing optimizer budgets, broadening rotation modes, or adding unvalidated compressed incumbent seeds is not sufficient; target a verified narrow regime and keep the seed set small.",
+    "polarity": "positive",
+    "scope": "Square-packing search with valid/no-timeout runs, largest gaps concentrated at small n, and contrastive accepted rotated-grid seeding versus rejected LBFGS/rotation/compression expansions.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00008"
+    ],
+    "counter_cases": [
+      "case-00008"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0003",
+    "statement": "Narrow, certified small-n seed families passed in very limited number to local refinement can add sparse score gains; global seed tightening or broad budget/mode expansion is not sufficient and can waste effort.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with 200 valid n, no timeout, largest gaps concentrated at small n, and broad existing phases showing near-zero accepted improvements.",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00016",
+      "case-00016"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0004",
+    "statement": "A certified narrow small-n seed family passed in very limited number to an existing local optimizer can yield sparse square-packing gains; global seed tightening or broad mode/budget expansion is not sufficient and can waste effort.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with 200 valid puzzles, no timeout, largest gaps concentrated at small n, and broad existing phases showing near-zero accepted improvements.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00017"
+    ],
+    "counter_cases": [
+      "case-00017"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0005",
+    "statement": "In this square-packing search, broad frame/seed/optimizer expansion is not sufficient; narrow certified small-n seed injection with a strict one-seed budget and preserved existing budgets is the remaining mechanism worth testing for sparse gains.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with 200 valid puzzles, no timeout, no exceptions, 0 accepted improvements, and largest residual gaps concentrated at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00018"
+    ],
+    "counter_cases": [
+      "case-00018"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0006",
+    "statement": "A narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted small n can convert valid but stuck square-packing runs into sparse accepted improvements; global seed tightening or broad budget expansion is not sufficient.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with 200 valid puzzles, no timeout, no exceptions, accepted_improvements=0, largest gaps concentrated at small n, and existing row_rotated/small_gap phases showing zero acceptance.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00021"
+    ],
+    "counter_cases": [
+      "case-00021"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0007",
+    "statement": "In a square-packing search with 200 valid puzzles, no timeout, zero accepted improvements, and broad phases already saturated, a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted n is the remaining mechanism worth testing; broad small-gap sweep or max_lbfgs expansion is not sufficient.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid 200, no timeout, no exceptions, zero accepted improvements, largest gaps concentrated at small n, and active but non-accepting frame/seed/optimizer phases.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00025"
+    ],
+    "counter_cases": [
+      "case-00025"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0008",
+    "statement": "In a valid 200/200 square-packing run with no timeout, zero accepted improvements, and residual gaps concentrated at small n, the best-supported next mechanism is a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted n; broad direct-small expansions or optimizer-budget increases are not supported and carry compile/runtime risk.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid puzzles=200, no timeout/exceptions, accepted_improvements=0, existing broad phases active but non-accepting, and largest gaps concentrated at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00029"
+    ],
+    "counter_cases": [
+      "case-00029"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0009",
+    "statement": "In valid but stuck square-packing runs with no accepted improvements and residual gaps concentrated at small n, a narrow certified small-n seed family injected as at most one extra LBFGS start is the remaining mechanism worth testing; broad frame, direct-compaction, or budget expansion is not supported.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with 200 valid puzzles, no timeout/exceptions, accepted_improvements=0, broad phases active but non-accepting, and largest gaps concentrated at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00030"
+    ],
+    "counter_cases": [
+      "case-00030"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0010",
+    "statement": "In valid 200/200 no-timeout square-packing runs with zero accepted improvements and largest gaps at small n, the best-supported repair is to let the existing LBFGS seed-selection block admit at most one certified non-duplicate seed from an already-computed LP/compact pool for small n (for example widening the LP-pool guard from n>=20 to n>=3) while preserving all existing caps and budgets; broad direct-small optimization, gap-sweep expansion, or disabling existing seed injections is not supported.",
+    "polarity": "positive",
+    "scope": "Square-packing search experiments with valid_puzzles=200, no timeout/exceptions, accepted_improvements=0, active but non-accepting seed/frame/optimizer phases, and residual gaps concentrated at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00031"
+    ],
+    "counter_cases": [
+      "case-00031"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0011",
+    "statement": "In valid 200-puzzle square-packing runs with no timeout/exceptions, near-zero accepted improvements, and residual gaps concentrated at small n, a narrow certified rotated-grid seed family injected as at most one extra LBFGS start for targeted n can yield sparse gains; broad direct-penalty expansion and optimizer-budget increases are not supported.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid_puzzles=200, no timeout, no exceptions, saturated broad phases, accepted_improvements near zero, and largest gaps at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00045"
+    ],
+    "counter_cases": [
+      "case-00045"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0012",
+    "statement": "In a valid 200/200 square-packing run with zero accepted improvements, active phases, and residual gaps concentrated at small n, a low-cost routing of already-certified LP compact seeds into the existing LBFGS queue with the existing strict seed cap is a better-supported next test than adding broad new seed generators or increasing optimizer budgets.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid_puzzles=200, no timeout/exceptions, accepted_improvements=0, active LP compact and LBFGS phases, and largest gaps at small n.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00055"
+    ],
+    "counter_cases": [
+      "case-00055"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0013",
+    "statement": "In valid 200/200 square-packing runs with broad phases active but non-accepting and small_gap_seed_family already present, expanding seed budgets or LP pools is not supported; the remaining conservative test is a single certified rotated-grid/row-rotated seed injected into the existing LBFGS queue for fixed high-gap small n, with all budgets preserved.",
+    "polarity": "positive",
+    "scope": "Square-packing search experiments with valid_puzzles=200, no timeout, zero accepted improvements, largest gaps concentrated at small n, and existing small_gap/rotated/row seed phases showing valid but non-accepting calls.",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00056",
+      "case-00056"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0014",
+    "statement": "For this square-packing search, a certified rotated-grid seed must be converted into at most one actual extra LBFGS start on a narrow set of high-gap small n; enqueuing it or recording an internal bridge acceptance without extra refinement capacity is valid_no_improvement.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid_puzzles=200, no timeout, zero accepted improvements, and existing rotated/bridge phases returning valid but non-accepting calls.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00065"
+    ],
+    "counter_cases": [
+      "case-00065"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  },
+  {
+    "lesson_id": "lesson-0015",
+    "statement": "In valid square-packing runs with zero global accepted improvements and many valid but non-accepting phases, a single rotated_grid_bridge seed pushed only into LBFGS is not sufficient; a small multi-mode certified rotated-grid seed family ingested early into the existing seed pool for mid-n cases with visible normalized gaps is the more transferable mechanism to test.",
+    "polarity": "positive",
+    "scope": "Square-packing search runs with valid_puzzles=200, no timeout, zero accepted improvements, active but non-accepting rotated/frame/seed phases, and residual gaps at small-to-mid n.",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00069",
+      "case-00069"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0016",
+    "statement": "In valid square-packing search runs with many active but non-accepting phases and zero accepted improvements, broad budget expansion and single bridge seeds are not sufficient; a hard-capped multi-mode certified rotated-grid seed family, ingested early only for visible residual-gap n and passed sparingly to the existing local optimizer, is the appropriate next conservative mechanism to test.",
+    "polarity": "positive",
+    "scope": "Square-packing search with valid_puzzles=200, no timeout, no exceptions, zero accepted improvements, many valid seeds/frame builds, and residual normalized gaps concentrated at small-to-mid n.",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00070",
+      "case-00070"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0017",
+    "statement": "In valid square-packing search runs with zero accepted improvements and residual gaps at small n, exposing a bounded subset of already-generated LP compact seeds to the existing LBFGS queue for small n is a conservative transferable mechanism that can yield sparse gains; broad defensive rewrites of residual_rotated_grid_seed are not supported by negative evidence.",
+    "polarity": "positive",
+    "scope": "Square-packing search experiments with valid 200/200 runs, no timeout, no global accepted improvements, many valid but non-accepting phases, LP compact candidates available, and residual gaps concentrated at small-to-mid n.",
+    "status": "supported",
+    "confidence": 0.6667,
+    "support_cases": [
+      "case-00075",
+      "case-00075"
+    ],
+    "counter_cases": [],
+    "adopted_count": 1,
+    "adopted_success_count": 1
+  },
+  {
+    "lesson_id": "lesson-0018",
+    "statement": "In valid 200/200 square-packing runs with broad non-accepting phases and residual small/mid-n gaps, a hard-capped multi-mode certified rotated-grid seed family ingested early and passed sparingly to the existing LBFGS queue is a more plausible transferable mechanism than bridge-only injection or defensive residual_rotated_grid_seed shape rewrites.",
+    "polarity": "positive",
+    "scope": "Square-packing search experiments with valid_puzzles=200, no timeout, broad phases valid but non-accepting, residual gaps concentrated at small-to-mid n, and existing rotated-grid seed construction available.",
+    "status": "supported",
+    "confidence": 0.3333,
+    "support_cases": [
+      "case-00077"
+    ],
+    "counter_cases": [
+      "case-00077"
+    ],
+    "adopted_count": 1,
+    "adopted_success_count": 0
+  }
+]

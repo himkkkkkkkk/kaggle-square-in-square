@@ -1,0 +1,1551 @@
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import minimize, minimize_scalar
+from scipy.spatial import cKDTree
+
+from evaluator import evaluate_layout
+
+ROOT = Path(__file__).resolve().parents[1]
+INCUMBENTS = Path(__file__).with_name("incumbents.json")
+RESULT = Path(__file__).with_name("result.json")
+
+TIME_LIMIT = 8.35
+START_TIME = time.time()
+
+CHECK_RADIUS = 1.75
+OPT_RADIUS = 2.8
+
+
+def time_left():
+    return TIME_LIMIT - (time.time() - START_TIME)
+
+
+def bounds(arr):
+    xy = arr[:, :2]
+    th = arr[:, 2]
+    h = 0.5 * (np.abs(np.cos(th)) + np.abs(np.sin(th)))
+    return (
+        float(np.min(xy[:, 0] - h)),
+        float(np.max(xy[:, 0] + h)),
+        float(np.min(xy[:, 1] - h)),
+        float(np.max(xy[:, 1] + h)),
+    )
+
+
+def layout_side(layout):
+    arr = np.asarray(layout, dtype=float)
+    if arr.ndim != 2 or arr.shape[1] < 3 or len(arr) == 0:
+        return 0.0
+    minx, maxx, miny, maxy = bounds(arr)
+    return float(max(maxx - minx, maxy - miny))
+
+
+def center_layout(layout):
+    arr = np.asarray(layout, dtype=float).copy()
+    if arr.ndim != 2 or len(arr) == 0:
+        return arr
+    minx, maxx, miny, maxy = bounds(arr)
+    arr[:, 0] -= 0.5 * (minx + maxx)
+    arr[:, 1] -= 0.5 * (miny + maxy)
+    return arr
+
+
+def wrap_angles(layout):
+    arr = np.asarray(layout, dtype=float).copy()
+    if len(arr):
+        arr[:, 2] = (arr[:, 2] + np.pi / 4.0) % (np.pi / 2.0) - np.pi / 4.0
+    return arr
+
+
+def rotate_layout(layout, angle):
+    arr = np.asarray(layout, dtype=float).copy()
+    if len(arr) and abs(angle) > 1e-15:
+        c = math.cos(angle)
+        s = math.sin(angle)
+        x = arr[:, 0].copy()
+        y = arr[:, 1].copy()
+        arr[:, 0] = c * x - s * y
+        arr[:, 1] = s * x + c * y
+        arr[:, 2] += angle
+    return wrap_angles(center_layout(arr))
+
+
+def rotated_side(arr, angle):
+    c = math.cos(angle)
+    s = math.sin(angle)
+    xr = c * arr[:, 0] - s * arr[:, 1]
+    yr = s * arr[:, 0] + c * arr[:, 1]
+    th = arr[:, 2] + angle
+    h = 0.5 * (np.abs(np.cos(th)) + np.abs(np.sin(th)))
+    return float(max(
+        np.max(xr + h) - np.min(xr - h),
+        np.max(yr + h) - np.min(yr - h),
+    ))
+
+
+def best_global_rotation(layout, coarse=96, fine=24):
+    arr = center_layout(np.asarray(layout, dtype=float))
+    if len(arr) <= 1:
+        return arr
+    cnum = max(12, int(coarse))
+    angles = np.linspace(0.0, math.pi / 2.0, cnum, endpoint=False)
+    sides = np.array([rotated_side(arr, float(a)) for a in angles])
+    order = np.argsort(sides)
+    minima = []
+    for idx in range(cnum):
+        if sides[idx] <= sides[(idx - 1) % cnum] + 1e-12 and sides[idx] <= sides[(idx + 1) % cnum] + 1e-12:
+            minima.append(idx)
+    minima = sorted(minima or [int(order[0])], key=lambda i: sides[i])
+    span = math.pi / (2.0 * cnum)
+    best_angle = float(angles[int(order[0])])
+    best_side = float(sides[int(order[0])])
+    for idx in minima[:min(len(minima), 8 if cnum >= 64 else 3)]:
+        a0 = float(angles[idx])
+        try:
+            res = minimize_scalar(
+                lambda a: rotated_side(arr, float(a)),
+                bounds=(a0 - span, a0 + span),
+                method="bounded",
+                options={"xatol": 1e-13, "maxiter": 48},
+            )
+            a_ref, s_ref = float(res.x), float(res.fun)
+        except Exception:
+            a_ref, s_ref = a0, float(sides[idx])
+        for a_test, s_test in ((a_ref, s_ref), (a0, float(sides[idx]))):
+            if s_test < best_side - 1e-13:
+                best_side, best_angle = s_test, a_test
+    for a in np.linspace(best_angle - span, best_angle + span, max(4, int(fine)), endpoint=True):
+        s = rotated_side(arr, float(a))
+        if s < best_side - 1e-13:
+            best_side, best_angle = s, float(a)
+    return rotate_layout(arr, best_angle)
+
+
+def grid_layout(n):
+    if n <= 0:
+        return np.zeros((0, 3), dtype=float)
+    w = math.isqrt(n - 1) + 1
+    arr = np.array([[i % w + 0.5, i // w + 0.5, 0.0] for i in range(n)], dtype=float)
+    return center_layout(arr)
+
+
+def neighbor_pairs(layout, radius=OPT_RADIUS, max_pairs=40000):
+    arr = np.asarray(layout, dtype=float)
+    n = len(arr)
+    if n <= 1:
+        return np.array([], dtype=int), np.array([], dtype=int)
+    if n <= 24:
+        return np.triu_indices(n, 1)
+    try:
+        tree = cKDTree(np.ascontiguousarray(arr[:, :2]))
+        pairs = tree.query_pairs(r=float(radius), output_type="ndarray")
+    except Exception:
+        return np.array([], dtype=int), np.array([], dtype=int)
+    if pairs is None or len(pairs) == 0:
+        return np.array([], dtype=int), np.array([], dtype=int)
+    pairs = np.asarray(pairs, dtype=int).reshape(-1, 2)
+    if len(pairs) > max_pairs:
+        d = arr[pairs[:, 0], :2] - arr[pairs[:, 1], :2]
+        dd = d[:, 0] * d[:, 0] + d[:, 1] * d[:, 1]
+        keep = np.argsort(dd)[:max_pairs]
+        pairs = pairs[keep]
+    return np.ascontiguousarray(pairs[:, 0]), np.ascontiguousarray(pairs[:, 1])
+
+
+def _pair_terms(x, y, c, s, first, second):
+    ci, si, cj, sj = c[first], s[first], c[second], s[second]
+    ui = np.stack((ci, si), axis=1)
+    vi = np.stack((-si, ci), axis=1)
+    uj = np.stack((cj, sj), axis=1)
+    vj = np.stack((-sj, cj), axis=1)
+    axes = np.stack((ui, vi, uj, vj), axis=1)
+    dui = np.sum(axes * ui[:, None, :], axis=2)
+    dvi = np.sum(axes * vi[:, None, :], axis=2)
+    duj = np.sum(axes * uj[:, None, :], axis=2)
+    dvj = np.sum(axes * vj[:, None, :], axis=2)
+    hi = 0.5 * (np.abs(dui) + np.abs(dvi))
+    hj = 0.5 * (np.abs(duj) + np.abs(dvj))
+    delta = np.stack((x[first] - x[second], y[first] - y[second]), axis=1)
+    dot_d = np.sum(axes * delta[:, None, :], axis=2)
+    sep = hi + hj - np.abs(dot_d)
+    return axes, delta, dui, dvi, duj, dvj, hi, hj, dot_d, sep
+
+
+def max_overlap(layout, first, second):
+    arr = np.asarray(layout, dtype=float)
+    if len(arr) <= 1 or len(first) == 0:
+        return -1.0
+    th = arr[:, 2]
+    sep = _pair_terms(arr[:, 0], arr[:, 1], np.cos(th), np.sin(th), first, second)[-1]
+    return float(np.max(np.min(sep, axis=1)))
+
+
+def is_overlap_free(layout, radius=CHECK_RADIUS, tol=1e-7):
+    arr = np.asarray(layout, dtype=float)
+    n = len(arr)
+    if n <= 1:
+        return True
+    f, s = neighbor_pairs(arr, radius=radius, max_pairs=90000)
+    if len(f) == 0:
+        return True
+    return bool(max_overlap(arr, f, s) <= tol)
+
+
+def perturb_layout(layout, rng, pos_sigma, ang_sigma, rotate_prob=0.0):
+    arr = center_layout(np.asarray(layout, dtype=float)).copy()
+    n = len(arr)
+    arr[:, :2] += rng.normal(0.0, pos_sigma, (n, 2))
+    arr[:, 2] += rng.normal(0.0, ang_sigma, n)
+    if rotate_prob > 0.0 and n:
+        mask = rng.random(n) < rotate_prob
+        if np.any(mask):
+            arr[mask, 2] += rng.choice(
+                [-np.pi / 2.0, -np.pi / 4.0, np.pi / 4.0, np.pi / 2.0],
+                size=int(np.sum(mask)),
+            )
+    return wrap_angles(center_layout(arr))
+
+
+def contact_pairs(layout, gap=0.065, radius=None, max_pairs=50000):
+    arr = np.asarray(layout, dtype=float)
+    n = len(arr)
+    if n <= 1:
+        return np.array([], dtype=int), np.array([], dtype=int)
+    if n <= 24:
+        f, s = np.triu_indices(n, 1)
+    else:
+        f, s = neighbor_pairs(
+            arr,
+            radius=OPT_RADIUS + 0.45 if radius is None else float(radius),
+            max_pairs=max_pairs,
+        )
+    if len(f) == 0:
+        return f, s
+    th = arr[:, 2]
+    sep = _pair_terms(arr[:, 0], arr[:, 1], np.cos(th), np.sin(th), f, s)[-1]
+    min_sep = np.min(sep, axis=1)
+    keep = min_sep > -float(gap)
+    return np.ascontiguousarray(f[keep]), np.ascontiguousarray(s[keep])
+
+
+def contacts_to_adjacency(n, first, second):
+    adj = [[] for _ in range(n)]
+    for a, b in zip(first.tolist(), second.tolist()):
+        adj[int(a)].append(int(b))
+        adj[int(b)].append(int(a))
+    return adj
+
+
+def random_contact_subset(layout, rng, min_frac=0.16, max_frac=0.63):
+    arr = np.asarray(layout, dtype=float)
+    n = len(arr)
+    if n <= 2:
+        return np.arange(n, dtype=int)
+    f, s = contact_pairs(arr, gap=0.085)
+    adj = contacts_to_adjacency(n, f, s)
+    good_starts = [i for i in range(n) if len(adj[i]) > 0]
+    if good_starts and rng.random() < 0.86:
+        start = int(good_starts[int(rng.integers(len(good_starts)))])
+        lo = max(1, int(math.floor(min_frac * n)))
+        hi = max(lo + 1, int(math.ceil(max_frac * n)))
+        target = int(rng.integers(lo, min(n, hi) + 1))
+        target = max(1, min(n, target))
+        visited = {start}
+        frontier = [start]
+        guard = 0
+        while frontier and len(visited) < target and guard < 8 * n:
+            guard += 1
+            v = int(frontier[int(rng.integers(len(frontier)))])
+            neigh = [u for u in adj[v] if u not in visited]
+            if not neigh:
+                frontier.remove(v)
+                continue
+            u = int(neigh[int(rng.integers(len(neigh)))])
+            visited.add(u)
+            frontier.append(u)
+        idx = sorted(visited)
+    else:
+        k = int(rng.integers(max(1, int(0.18 * n)), max(2, int(0.82 * n)) + 1))
+        idx = sorted(int(i) for i in rng.choice(n, min(n, k), replace=False))
+    if len(idx) >= n and n > 3:
+        drop = int(idx[int(rng.integers(len(idx)))])
+        idx = [i for i in idx if i != drop]
+    if not idx:
+        idx = [int(rng.integers(n))]
+    return np.asarray(idx, dtype=int)
+
+
+def cluster_transform(layout, idx, rng):
+    arr = center_layout(np.asarray(layout, dtype=float)).copy()
+    n = len(arr)
+    if n == 0:
+        return arr
+    sel = np.asarray(sorted(set(int(i) for i in idx)), dtype=int)
+    if len(sel) == 0:
+        return arr
+    side = max(1e-6, layout_side(arr))
+    cx = float(np.mean(arr[sel, 0]))
+    cy = float(np.mean(arr[sel, 1]))
+    op = int(rng.integers(0, 100))
+    if op < 54:
+        ang = float(rng.choice([
+            -math.pi / 2.0,
+            -math.pi / 4.0,
+            math.pi / 4.0,
+            math.pi / 2.0,
+        ])) + float(rng.normal(0.0, 0.055))
+        c = math.cos(ang)
+        s = math.sin(ang)
+        dx = arr[sel, 0] - cx
+        dy = arr[sel, 1] - cy
+        arr[sel, 0] = cx + c * dx - s * dy
+        arr[sel, 1] = cy + s * dx + c * dy
+        arr[sel, 2] += ang
+    elif op < 76:
+        axis = int(rng.integers(0, 3))
+        dx = arr[sel, 0] - cx
+        dy = arr[sel, 1] - cy
+        if axis == 0:
+            arr[sel, 0] = cx - dx
+        elif axis == 1:
+            arr[sel, 1] = cy - dy
+        else:
+            arr[sel, 0] = cx + dy
+            arr[sel, 1] = cy + dx
+        arr[sel, 2] = -arr[sel, 2]
+    else:
+        shift = rng.normal(0.0, 0.18 * side, 2)
+        arr[sel, 0] += float(shift[0])
+        arr[sel, 1] += float(shift[1])
+        arr[sel, 2] += rng.normal(0.0, 0.13, len(sel))
+    return wrap_angles(center_layout(arr))
+
+
+def cluster_perturb(layout, rng, strength=1.0):
+    arr = center_layout(np.asarray(layout, dtype=float)).copy()
+    n = len(arr)
+    if n <= 1:
+        return arr
+    idx = random_contact_subset(arr, rng)
+    arr = cluster_transform(arr, idx, rng)
+    if len(idx):
+        arr[idx, :2] += rng.normal(0.0, 0.012 * float(strength), (len(idx), 2))
+        arr[idx, 2] += rng.normal(0.0, 0.025 * float(strength), len(idx))
+    return wrap_angles(center_layout(arr))
+
+
+def contact_cluster_candidates(n, layout, side, rng, deadline, count=10):
+    if n <= 1 or side <= 1e-9:
+        return []
+    arr = center_layout(np.asarray(layout, dtype=float)).copy()
+    deltas = [0.0025, 0.005, 0.009, 0.014, 0.022, 0.032]
+    results = []
+    attempts = max(4, int(count) * 2)
+    for a in range(attempts):
+        if time_left() <= 0.34 or time.time() > deadline:
+            break
+        start = cluster_perturb(arr, rng, 1.0)
+        f, s = neighbor_pairs(start, radius=OPT_RADIUS + 0.6, max_pairs=50000)
+        if len(f) == 0 and n > 1:
+            f, s = np.triu_indices(n, 1)
+        target = float(side) * (1.0 - deltas[a % len(deltas)])
+        if target <= 1e-9:
+            break
+        iters = 150 if n < 300 else 85
+        out = pbd_repair(start, target, n, f, s, rng, iters=iters)
+        if out is not None:
+            results.append(out[0])
+        if n <= 260 and a % 2 == 0 and time_left() > 0.48:
+            rel, _ = relax_energy(start, target, n, f, s, maxiter=60)
+            f2, s2 = neighbor_pairs(rel, radius=OPT_RADIUS + 0.6, max_pairs=50000)
+            out = pbd_repair(
+                rel, target, n, f2, s2, rng,
+                iters=110 if n < 300 else 65,
+            )
+            if out is not None:
+                results.append(out[0])
+    uniq = []
+    for cand in sorted(results, key=layout_side):
+        if cand is None or len(cand) != n or not np.all(np.isfinite(cand)):
+            continue
+        sd = layout_side(cand)
+        if all(abs(sd - layout_side(u)) > 1e-9 for u in uniq):
+            uniq.append(cand)
+            if len(uniq) >= int(count):
+                break
+    return uniq
+
+
+def pbd_repair(layout, target_side, n, first, second, rng=None,
+               iters=120, damp=0.72, shake=0.003):
+    if n <= 1 or target_side <= 1e-9:
+        return None
+    arr = center_layout(np.asarray(layout, dtype=float)).copy()
+    if len(arr) != n or not np.all(np.isfinite(arr)):
+        return None
+    half = 0.5 * float(target_side)
+    if half <= 0.0:
+        return None
+    tol = 1e-9
+    prev_max = float("inf")
+    stuck = 0
+    for _ in range(iters):
+        th = arr[:, 2]
+        c, s = np.cos(th), np.sin(th)
+        h = 0.5 * (np.abs(c) + np.abs(s))
+        lo, hi = -half + h, half - h
+        if np.any(lo > hi + 1e-12):
+            return None
+        arr[:, 0] = np.clip(arr[:, 0], lo, hi)
+        arr[:, 1] = np.clip(arr[:, 1], lo, hi)
+        if len(first) == 0:
+            break
+        axes, delta, _, _, _, _, _, _, dot_d, sep = _pair_terms(arr[:, 0], arr[:, 1], c, s, first, second)
+        min_sep = np.min(sep, axis=1)
+        cur_max = float(np.max(min_sep))
+        if cur_max <= tol:
+            break
+        if cur_max > prev_max - 1e-7:
+            stuck += 1
+        else:
+            stuck, prev_max = 0, cur_max
+        if stuck > 14 and rng is not None:
+            arr[:, :2] += rng.normal(0.0, shake, (n, 2))
+            arr[:, 2] += rng.normal(0.0, 0.018, n)
+            stuck, prev_max = 0, float("inf")
+            continue
+        active = min_sep > tol
+        if not np.any(active):
+            break
+        idx = np.where(active)[0]
+        k = np.argmin(sep[idx], axis=1)
+        a = axes[idx, k]
+        sign_s = np.where(np.sum(a * delta[idx], axis=1) >= 0.0, 1.0, -1.0)
+        push = (0.5 * damp * min_sep[idx])[:, None] * sign_s[:, None] * a
+        np.add.at(arr[:, 0], first[idx], push[:, 0])
+        np.add.at(arr[:, 1], first[idx], push[:, 1])
+        np.add.at(arr[:, 0], second[idx], -push[:, 0])
+        np.add.at(arr[:, 1], second[idx], -push[:, 1])
+    th = arr[:, 2]
+    h = 0.5 * (np.abs(np.cos(th)) + np.abs(np.sin(th)))
+    lo, hi = -half + h, half - h
+    if np.any(lo > hi + 1e-12):
+        return None
+    arr[:, 0] = np.clip(arr[:, 0], lo, hi)
+    arr[:, 1] = np.clip(arr[:, 1], lo, hi)
+    if max_overlap(arr, first, second) <= 2e-8:
+        arr = center_layout(arr)
+        side = layout_side(arr)
+        if side <= target_side + 1e-6:
+            return arr, side
+    return None
+
+
+def _add_overlap_grad(gx, gy, gth, x, y, cos, sin, first, second, penalty, energy):
+    axes, delta, dui, dvi, duj, dvj, _, _, dot_d, sep = _pair_terms(x, y, cos, sin, first, second)
+    e = np.maximum(np.min(sep, axis=1), 0.0)
+    energy += penalty * float(np.sum(e ** 2))
+    active = e > 0.0
+    if not np.any(active):
+        return energy
+    idx = np.where(active)[0]
+    k = np.argmin(sep[idx], axis=1)
+    coeff = 2.0 * penalty * e[idx]
+    a = axes[idx, k]
+    d = delta[idx]
+    sg = np.sign(dot_d[idx, k])
+    ax, ay = a[:, 0], a[:, 1]
+    np.add.at(gx, first[idx], coeff * (-sg * ax))
+    np.add.at(gy, first[idx], coeff * (-sg * ay))
+    np.add.at(gx, second[idx], coeff * (sg * ax))
+    np.add.at(gy, second[idx], coeff * (sg * ay))
+    du, dv = dui[idx, k], dvi[idx, k]
+    duj_s, dvj_s = duj[idx, k], dvj[idx, k]
+    owner_i = k <= 1
+    if np.any(owner_i):
+        ii, kk, cf = idx[owner_i], k[owner_i], coeff[owner_i]
+        ss, dd = sg[owner_i], d[owner_i]
+        duj_i, dvj_i = duj_s[owner_i], dvj_s[owner_i]
+        c_i, s_i = cos[first[ii]], sin[first[ii]]
+        c_j, s_j = cos[second[ii]], sin[second[ii]]
+        apx = np.where(kk == 0, -s_i, -c_i)
+        apy = np.where(kk == 0, c_i, -s_i)
+        h_a = 0.5 * (np.sign(duj_i) * (apx * c_j + apy * s_j) +
+                     np.sign(dvj_i) * (apx * (-s_j) + apy * c_j))
+        ap_d = apx * dd[:, 0] + apy * dd[:, 1]
+        np.add.at(gth, first[ii], cf * (h_a - ss * ap_d))
+        np.add.at(gth, second[ii], cf * 0.5 * (np.sign(duj_i) * dvj_i - np.sign(dvj_i) * duj_i))
+    owner_j = ~owner_i
+    if np.any(owner_j):
+        jj, kk, cf = idx[owner_j], k[owner_j], coeff[owner_j]
+        ss, dd = sg[owner_j], d[owner_j]
+        du_i, dv_i = du[owner_j], dv[owner_j]
+        c_j, s_j = cos[second[jj]], sin[second[jj]]
+        c_i, s_i = cos[first[jj]], sin[first[jj]]
+        apx = np.where(kk == 2, -s_j, -c_j)
+        apy = np.where(kk == 2, c_j, -s_j)
+        h_i = 0.5 * (np.sign(du_i) * (apx * c_i + apy * s_i) +
+                     np.sign(dv_i) * (apx * (-s_i) + apy * c_i))
+        ap_d = apx * dd[:, 0] + apy * dd[:, 1]
+        np.add.at(gth, second[jj], cf * (h_i - ss * ap_d))
+        np.add.at(gth, first[jj], cf * 0.5 * (np.sign(du_i) * dv_i - np.sign(dv_i) * du_i))
+    return energy
+
+
+def energy_grad(flat, n, first, second, half_side):
+    sq = flat.reshape(n, 3)
+    x, y, th = sq[:, 0], sq[:, 1], sq[:, 2]
+    c, s = np.cos(th), np.sin(th)
+    h = 0.5 * (np.abs(c) + np.abs(s))
+    h_prime = 0.5 * (-np.sign(c) * s + np.sign(s) * c)
+    bx, by = np.abs(x) + h - half_side, np.abs(y) + h - half_side
+    bx_pos, by_pos = np.maximum(bx, 0.0), np.maximum(by, 0.0)
+    energy = float(np.sum(bx_pos ** 2) + np.sum(by_pos ** 2))
+    gx = 2.0 * bx_pos * np.sign(x)
+    gy = 2.0 * by_pos * np.sign(y)
+    gth = 2.0 * (bx_pos + by_pos) * h_prime
+    if n > 1 and len(first):
+        energy = _add_overlap_grad(gx, gy, gth, x, y, c, s, first, second, 1.0, energy)
+    grad = np.empty(3 * n)
+    grad[0::3], grad[1::3], grad[2::3] = gx, gy, gth
+    return energy, grad
+
+
+def relax_energy(layout, side, n, first, second, maxiter=90):
+    layout = center_layout(np.asarray(layout, dtype=float))
+    half = side / 2.0
+    x0 = layout.ravel().copy()
+    x0[0::3] = np.clip(x0[0::3], -half, half)
+    x0[1::3] = np.clip(x0[1::3], -half, half)
+    x0[2::3] = np.clip(x0[2::3], -np.pi / 4.0, np.pi / 4.0)
+    try:
+        res = minimize(
+            energy_grad, x0, args=(n, first, second, half), method="L-BFGS-B", jac=True,
+            bounds=[(-half, half), (-half, half), (-np.pi / 4.0, np.pi / 4.0)] * n,
+            options={"maxiter": maxiter, "ftol": 1e-15, "gtol": 1e-10, "maxls": 35, "maxcor": 20},
+        )
+        return center_layout(np.asarray(res.x, dtype=float).reshape(n, 3)), res
+    except Exception:
+        return layout, None
+
+
+def direct_energy_grad(flat, n, first, second, penalty):
+    sq = flat.reshape(n, 3)
+    x, y, th = sq[:, 0], sq[:, 1], sq[:, 2]
+    c, s = np.cos(th), np.sin(th)
+    h = 0.5 * (np.abs(c) + np.abs(s))
+    h_prime = 0.5 * (-np.sign(c) * s + np.sign(s) * c)
+    xmin, xmax, ymin, ymax = x - h, x + h, y - h, y + h
+    ixmin, ixmax = int(np.argmin(xmin)), int(np.argmax(xmax))
+    iymin, iymax = int(np.argmin(ymin)), int(np.argmax(ymax))
+    wx, wy = float(xmax[ixmax] - xmin[ixmin]), float(ymax[iymax] - ymin[iymin])
+    gx, gy, gth = np.zeros(n), np.zeros(n), np.zeros(n)
+    if wx >= wy:
+        side, coeff = wx, 2.0 * wx
+        gx[ixmax] += coeff
+        gx[ixmin] -= coeff
+        gth[ixmax] += coeff * h_prime[ixmax]
+        gth[ixmin] += coeff * h_prime[ixmin]
+    else:
+        side, coeff = wy, 2.0 * wy
+        gy[iymax] += coeff
+        gy[iymin] -= coeff
+        gth[iymax] += coeff * h_prime[iymax]
+        gth[iymin] += coeff * h_prime[iymin]
+    energy = side * side
+    if n > 1 and len(first):
+        energy = _add_overlap_grad(gx, gy, gth, x, y, c, s, first, second, penalty, energy)
+    grad = np.empty(3 * n)
+    grad[0::3], grad[1::3], grad[2::3] = gx, gy, gth
+    return energy, grad
+
+
+def direct_relax(layout, n, first, second, penalty=80.0, maxiter=140):
+    arr = center_layout(np.asarray(layout, dtype=float))
+    if n <= 0:
+        return arr, 0.0, -1.0
+    if n <= 1:
+        return arr, layout_side(arr), -1.0
+    limit = max(5.0, math.sqrt(n) * 1.8 + 2.0)
+    x0 = arr.ravel().copy()
+    x0[0::3] = np.clip(x0[0::3], -limit, limit)
+    x0[1::3] = np.clip(x0[1::3], -limit, limit)
+    x0[2::3] = np.clip(x0[2::3], -np.pi / 4.0, np.pi / 4.0)
+    try:
+        res = minimize(
+            direct_energy_grad, x0, args=(n, first, second, float(penalty)),
+            method="L-BFGS-B", jac=True,
+            bounds=[(-limit, limit), (-limit, limit), (-np.pi / 4.0, np.pi / 4.0)] * n,
+            options={"maxiter": int(maxiter), "ftol": 1e-15, "gtol": 1e-10, "maxls": 40, "maxcor": 20},
+        )
+        out = wrap_angles(center_layout(np.asarray(res.x, dtype=float).reshape(n, 3)))
+        ov = max_overlap(out, first, second) if (n > 1 and len(first)) else -1.0
+        return out, layout_side(out), float(ov)
+    except Exception:
+        return arr, layout_side(arr), 1.0
+
+
+def certify_candidate(n, cand):
+    try:
+        arr = center_layout(wrap_angles(np.asarray(cand, dtype=float)))
+    except Exception:
+        return None
+    if arr.ndim != 2 or arr.shape[1] != 3 or len(arr) != n or not np.all(np.isfinite(arr)):
+        return None
+    if not is_overlap_free(arr):
+        return None
+    try:
+        er = evaluate_layout(n, arr.tolist())
+    except Exception:
+        return None
+    if not getattr(er, "valid", False):
+        return None
+    return arr, float(er.side_length), er
+
+
+def random_start_layout(n, target, rng):
+    if n <= 1:
+        return grid_layout(n)
+    if rng.random() < 0.55:
+        arr = grid_layout(n).copy()
+        w = math.isqrt(n - 1) + 1
+        scale = max(1e-6, float(target) / float(w))
+        arr[:, :2] *= scale
+        arr[:, :2] += rng.normal(0.0, 0.025 * target / math.sqrt(n + 1.0), (n, 2))
+    else:
+        arr = np.zeros((n, 3), dtype=float)
+        rad = max(0.5, 0.45 * target)
+        arr[:, 0] = rng.uniform(-rad, rad, n)
+        arr[:, 1] = rng.uniform(-rad, rad, n)
+    mask = rng.random(n) < 0.45
+    if np.any(mask):
+        k = int(np.sum(mask))
+        arr[mask, 2] = rng.choice(
+            [0.0, math.pi / 4.0, -math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0],
+            size=k,
+        )
+        arr[mask, 2] += rng.normal(0.0, 0.03, k)
+    rest = ~mask
+    if np.any(rest):
+        arr[rest, 2] = rng.uniform(-math.pi / 4.0, math.pi / 4.0, int(np.sum(rest)))
+    return wrap_angles(center_layout(arr))
+
+
+def structured_starts(n, target, rng, count=10):
+    if n <= 0:
+        return []
+    target = float(max(target, 1.0))
+    out = []
+    base_r = max(1, int(round(math.sqrt(n))))
+    for _ in range(max(2, int(count))):
+        r = int(rng.integers(max(1, base_r - 2), min(n, base_r + 4) + 1))
+        counts = [1] * r
+        rem = n - r
+        if rem < 0:
+            r = n
+            counts = [1] * r
+            rem = 0
+        for _k in range(rem):
+            counts[int(rng.integers(r))] += 1
+        if rng.random() < 0.5:
+            counts = sorted(counts, reverse=True)
+        rows = []
+        y = 0.0
+        for c in counts:
+            if c <= 0:
+                continue
+            xs = np.arange(c, dtype=float) - 0.5 * (c - 1)
+            xs += rng.uniform(-0.15, 0.15)
+            th = np.zeros(c, dtype=float)
+            if rng.random() < 0.65:
+                frac = rng.uniform(0.0, 0.55)
+                mask = rng.random(c) < frac
+                if np.any(mask):
+                    th[mask] = rng.choice(
+                        [-math.pi / 4.0, math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0],
+                        size=int(np.sum(mask)),
+                    )
+            row = np.column_stack((xs, np.full(c, y), th))
+            rows.append(row)
+            y += 1.0 + rng.uniform(-0.06, 0.06)
+        if not rows:
+            continue
+        arr = np.vstack(rows)
+        arr = center_layout(wrap_angles(arr))
+        s = layout_side(arr)
+        if s > 1e-9:
+            arr[:, :2] *= target / (s * 1.02)
+        arr = wrap_angles(center_layout(arr))
+        out.append(arr)
+
+    for _ in range(max(2, int(count) // 2)):
+        arr = grid_layout(n).copy()
+        w = math.isqrt(max(1, n - 1)) + 1
+        if w > 0:
+            arr[:, :2] *= target / (w + 0.15)
+        mask = rng.random(n) < 0.45
+        if np.any(mask):
+            arr[mask, 2] = rng.choice(
+                [0.0, math.pi / 4.0, -math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0],
+                size=int(np.sum(mask)),
+            )
+        arr[:, 2] += rng.normal(0.0, 0.04, n)
+        arr = wrap_angles(center_layout(arr))
+        out.append(arr)
+    return out
+
+
+def clamp_to_box(arr, side):
+    th = arr[:, 2]
+    h = 0.5 * (np.abs(np.cos(th)) + np.abs(np.sin(th)))
+    half = 0.5 * float(side)
+    lo = -half + h
+    hi = half - h
+    bad = lo > hi + 1e-12
+    if np.any(bad):
+        mid = 0.5 * (lo + hi)
+        lo = np.where(bad, mid, lo)
+        hi = np.where(bad, mid, hi)
+    arr[:, 0] = np.clip(arr[:, 0], lo, hi)
+    arr[:, 1] = np.clip(arr[:, 1], lo, hi)
+    return arr
+
+
+def pack_energy(arr, side, first, second, penalty=260.0):
+    x = arr[:, 0]
+    y = arr[:, 1]
+    th = arr[:, 2]
+    c = np.cos(th)
+    s = np.sin(th)
+    h = 0.5 * (np.abs(c) + np.abs(s))
+    half = 0.5 * float(side)
+    bx = np.maximum(np.abs(x) + h - half, 0.0)
+    by = np.maximum(np.abs(y) + h - half, 0.0)
+    e = float(np.sum(bx * bx + by * by))
+    if len(first):
+        sep = _pair_terms(x, y, c, s, first, second)[-1]
+        ov = np.maximum(sep, 0.0)
+        e += penalty * float(np.sum(ov * ov))
+    return e
+
+
+def propose_pack_move(arr, side, rng, first, second):
+    cand = arr.copy()
+    n = len(cand)
+    if n == 0:
+        return cand
+    half = 0.5 * float(side)
+    m = int(rng.integers(0, 100))
+
+    if m < 28:
+        i = int(rng.integers(n))
+        cand[i, 0] += rng.normal(0.0, 0.06 * side)
+        cand[i, 1] += rng.normal(0.0, 0.06 * side)
+        if rng.random() < 0.6:
+            cand[i, 2] += rng.normal(0.0, 0.12)
+        else:
+            cand[i, 2] += rng.choice([-math.pi / 2.0, -math.pi / 4.0, math.pi / 4.0, math.pi / 2.0])
+    elif m < 46 and len(first):
+        x = cand[:, 0]
+        y = cand[:, 1]
+        th = cand[:, 2]
+        c = np.cos(th)
+        s = np.sin(th)
+        sep = _pair_terms(x, y, c, s, first, second)[-1]
+        idx = np.where(sep > 1e-6)[0]
+        if len(idx):
+            kk = min(24, len(idx))
+            top = idx[np.argsort(sep[idx])[-kk:]]
+            k = int(rng.choice(top))
+            i, j = int(first[k]), int(second[k])
+            dx = cand[i, 0] - cand[j, 0]
+            dy = cand[i, 1] - cand[j, 1]
+            amt = 0.5 * float(sep[k]) * rng.uniform(0.5, 1.8)
+            if abs(dx) >= abs(dy):
+                sg = 1.0 if dx >= 0.0 else -1.0
+                cand[i, 0] += sg * amt
+                cand[j, 0] -= sg * amt
+            else:
+                sg = 1.0 if dy >= 0.0 else -1.0
+                cand[i, 1] += sg * amt
+                cand[j, 1] -= sg * amt
+            cand[i, 2] += rng.normal(0.0, 0.03)
+            cand[j, 2] += rng.normal(0.0, 0.03)
+        else:
+            i = int(rng.integers(n))
+            cand[i, :2] += rng.normal(0.0, 0.05 * side, 2)
+    elif m < 62:
+        if rng.random() < 0.5:
+            coord = cand[:, 1]
+            c0 = float(rng.uniform(np.min(coord), np.max(coord)))
+            width = float(rng.uniform(0.2, 1.2))
+            mask = np.abs(coord - c0) < width
+            if np.any(mask):
+                cand[mask, 0] += rng.normal(0.0, 0.07 * side)
+                cand[mask, 2] += rng.normal(0.0, 0.02)
+        else:
+            coord = cand[:, 0]
+            c0 = float(rng.uniform(np.min(coord), np.max(coord)))
+            width = float(rng.uniform(0.2, 1.2))
+            mask = np.abs(coord - c0) < width
+            if np.any(mask):
+                cand[mask, 1] += rng.normal(0.0, 0.07 * side)
+                cand[mask, 2] += rng.normal(0.0, 0.02)
+    elif m < 76:
+        if rng.random() < 0.25:
+            ang = rng.choice([-math.pi / 2.0, -math.pi / 4.0, math.pi / 4.0, math.pi / 2.0])
+            cand[:, 2] += float(ang)
+        else:
+            i = int(rng.integers(n))
+            cand[i, 2] += float(rng.choice(
+                [-math.pi / 2.0, -math.pi / 4.0, math.pi / 4.0, math.pi / 2.0]
+            )) + rng.normal(0.0, 0.02)
+    elif m < 88:
+        f = 1.0 - rng.uniform(0.002, 0.04)
+        cand[:, :2] *= f
+    elif m < 96:
+        if n > 1:
+            i, j = rng.choice(n, 2, replace=False)
+            cand[[i, j], :2] = cand[[j, i], :2]
+            cand[[i, j], 2] = cand[[j, i], 2]
+    else:
+        i = int(rng.integers(n))
+        th = cand[i, 2]
+        h = 0.5 * (abs(math.cos(th)) + abs(math.sin(th)))
+        lo = -half + h
+        hi = half - h
+        if lo <= hi:
+            cand[i, 0] = rng.uniform(lo, hi)
+            cand[i, 1] = rng.uniform(lo, hi)
+        cand[i, 2] = rng.uniform(-math.pi / 4.0, math.pi / 4.0)
+
+    clamp_to_box(cand, side)
+    return cand
+
+
+def anneal_side(n, start, side, rng, deadline, steps=1200):
+    if n <= 1:
+        return None
+    first, second = np.triu_indices(n, 1)
+    arr = center_layout(np.asarray(start, dtype=float)).copy()
+    clamp_to_box(arr, side)
+    e0 = pack_energy(arr, side, first, second)
+    best_arr = arr.copy()
+    best_e = e0
+    temp = max(1e-6, 0.055 * (e0 + 1e-9) / (n + 1.0) + 1e-6)
+    cool = (1e-5 / max(temp, 1e-12)) ** (1.0 / max(1, int(steps)))
+
+    for step in range(int(steps)):
+        if time_left() <= 0.18 or time.time() > deadline:
+            break
+        cand = propose_pack_move(arr, side, rng, first, second)
+        ec = pack_energy(cand, side, first, second)
+        if ec < e0 or rng.random() < math.exp(-max(0.0, ec - e0) / max(temp, 1e-12)):
+            arr = cand
+            e0 = ec
+            if e0 < best_e - 1e-12:
+                best_arr = arr.copy()
+                best_e = e0
+        temp *= cool
+
+        if step % 220 == 0:
+            out = pbd_repair(best_arr, side, n, first, second, rng,
+                             iters=80 if best_e < 1e-7 else 30)
+            if out is not None:
+                return out
+
+    out = pbd_repair(best_arr, side, n, first, second, rng, iters=150)
+    if out is not None:
+        return out
+    return None
+
+
+def sa_global(n, best_layout, best_side, rng, deadline, max_attempts=36):
+    cur_layout = center_layout(np.asarray(best_layout, dtype=float)).copy()
+    cur_side = float(best_side)
+    pool = [cur_layout.copy()]
+    try:
+        pool.extend(structured_starts(n, cur_side * 1.02, rng, 8))
+    except Exception:
+        pass
+    for _ in range(4):
+        try:
+            pool.append(random_start_layout(n, cur_side, rng))
+        except Exception:
+            pass
+
+    attempts = 0
+    shrink_choices = [0.004, 0.008, 0.012, 0.02, 0.03, 0.045, 0.06, 0.08, 0.11]
+
+    while time_left() > 0.45 and time.time() < deadline and attempts < max_attempts:
+        attempts += 1
+        if attempts % 4 == 0:
+            start = cur_layout
+        else:
+            start = pool[int(rng.integers(len(pool)))]
+
+        delta = float(shrink_choices[int(rng.integers(len(shrink_choices)))])
+        if rng.random() < 0.15 and n > 1:
+            lb = math.sqrt(n)
+            if lb < cur_side:
+                delta = max(delta, (cur_side - lb) / cur_side * rng.uniform(0.3, 0.9))
+        target = cur_side * (1.0 - delta)
+        if target <= 1e-9:
+            continue
+
+        steps = int(np.clip(4200.0 - 13.0 * n, 500, 2700))
+        out = anneal_side(n, start, target, rng, deadline, steps=steps)
+        if out is not None:
+            arr, _side_guess = out
+            res = certify_candidate(n, arr)
+            if res is not None and res[1] < cur_side - 1e-12:
+                cur_layout, cur_side = res[0], res[1]
+                pool.append(cur_layout.copy())
+                try:
+                    pool.append(rotate_layout(cur_layout, float(rng.uniform(-0.05, 0.05))))
+                except Exception:
+                    pass
+
+        if attempts % 5 == 0 and time_left() > 0.5:
+            try:
+                pool.append(random_start_layout(n, cur_side * 1.01, rng))
+            except Exception:
+                pass
+
+    return cur_layout, cur_side
+
+
+def collect_block_specs(n, layouts, limit=48):
+    specs = []
+    for key, val in layouts.items():
+        try:
+            m = int(key)
+        except Exception:
+            continue
+        if m < 1 or m >= n or not isinstance(val, list):
+            continue
+        try:
+            arr = np.asarray(val, dtype=float)
+        except Exception:
+            continue
+        if arr.ndim != 2 or arr.shape[1] != 3 or len(arr) != m or not np.all(np.isfinite(arr)):
+            continue
+        arr = center_layout(wrap_angles(arr))
+        s = layout_side(arr)
+        if s <= 1e-9:
+            continue
+        specs.append((m, arr, s, "c" + key))
+    for m in range(1, min(40, n)):
+        arr = grid_layout(m)
+        s = layout_side(arr)
+        specs.append((m, arr, s, "g" + str(m)))
+    best = {}
+    for item in specs:
+        m = item[0]
+        if m not in best or item[2] < best[m][2] - 1e-9:
+            best[m] = item
+    specs = list(best.values())
+    specs.sort(key=lambda it: (-(it[0] / max(it[2] * it[2], 1e-9)), -it[0]))
+    if len(specs) > limit:
+        top = specs[:limit]
+        ids = set(it[3] for it in top)
+        extra = sorted(specs, key=lambda it: -it[0])[:min(12, len(specs))]
+        for it in extra:
+            if it[3] not in ids:
+                top.append(it)
+                ids.add(it[3])
+        specs = top
+    return [{"m": m, "arr": arr, "side": s, "id": sid} for m, arr, s, sid in specs]
+
+
+def place_items(items, S):
+    out = []
+    for sp, corner in items:
+        s = sp["side"]
+        if corner == 0:
+            x0, y0 = 0.0, 0.0
+        elif corner == 1:
+            x0, y0 = S - s, 0.0
+        elif corner == 2:
+            x0, y0 = 0.0, S - s
+        else:
+            x0, y0 = S - s, S - s
+        out.append((sp, corner, float(x0), float(y0), float(x0 + s), float(y0 + s)))
+    return out
+
+
+def free_cells_for(K, placed, need=None, collect=False):
+    count = 0
+    free = []
+    for i in range(K):
+        cx0, cx1 = float(i), float(i + 1)
+        for j in range(K):
+            cy0, cy1 = float(j), float(j + 1)
+            blocked = False
+            for _, _, x0, y0, x1, y1 in placed:
+                if x0 < cx1 - 1e-12 and x1 > cx0 + 1e-12 and y0 < cy1 - 1e-12 and y1 > cy0 + 1e-12:
+                    blocked = True
+                    break
+            if not blocked:
+                count += 1
+                if collect:
+                    free.append((i, j))
+                if need is not None and count >= need and not collect:
+                    return count, free
+    return count, free
+
+
+def pack_set_S(n, items, maxK=None):
+    if not items:
+        return None
+    sum_m = sum(sp["m"] for sp, corner in items)
+    g = n - sum_m
+    if g < 0:
+        return None
+    max_s = max(sp["side"] for sp, corner in items)
+    baseK = int(math.ceil(math.sqrt(max(1, n)))) + 8
+    if maxK is None:
+        maxK = max(baseK, int(math.ceil(max_s)) + 2)
+    for K in range(0, maxK + 1):
+        S = max(float(K), max_s)
+        placed = place_items(items, S)
+        ok = True
+        for a in range(len(placed)):
+            _, _, ax0, ay0, ax1, ay1 = placed[a]
+            for b in range(a + 1, len(placed)):
+                _, _, bx0, by0, bx1, by1 = placed[b]
+                if min(ax1, bx1) - max(ax0, bx0) > 1e-9 and min(ay1, by1) - max(ay0, by0) > 1e-9:
+                    ok = False
+                    break
+            if not ok:
+                break
+        if not ok:
+            continue
+        if g == 0:
+            return S, K, placed
+        cnt, _ = free_cells_for(K, placed, need=g, collect=False)
+        if cnt >= g:
+            return S, K, placed
+    return None
+
+
+def build_mosaic(n, items, rng=None):
+    res = pack_set_S(n, items)
+    if res is None:
+        return None
+    S, K, placed = res
+    sum_m = sum(sp["m"] for sp, corner in items)
+    g = n - sum_m
+    if g < 0:
+        return None
+    free = []
+    if g > 0:
+        _, free = free_cells_for(K, placed, collect=True)
+        if len(free) < g:
+            return None
+        cx = cy = 0.5 * K
+        free.sort(key=lambda ij: ((ij[0] + 0.5 - cx) ** 2 + (ij[1] + 0.5 - cy) ** 2))
+        free = free[:g]
+    parts = []
+    for sp, corner, x0, y0, x1, y1 in placed:
+        arr = np.asarray(sp["arr"], dtype=float).copy()
+        minx, maxx, miny, maxy = bounds(arr)
+        arr[:, 0] += x0 - minx
+        arr[:, 1] += y0 - miny
+        parts.append(arr)
+    if g > 0:
+        grid = np.array([[i + 0.5, j + 0.5, 0.0] for i, j in free], dtype=float)
+        parts.append(grid)
+    if not parts:
+        return None
+    arr = np.vstack(parts)
+    if len(arr) != n:
+        return None
+    return wrap_angles(center_layout(arr))
+
+
+def mosaic_candidates(n, layouts, rng, deadline, max_candidates=24, beam=8):
+    specs = collect_block_specs(n, layouts, limit=48)
+    if not specs:
+        return []
+    corners = [0, 1, 2, 3]
+    states = [((), 0)]
+    results = []
+    built_keys = set()
+    cache = {}
+    for layer in range(4):
+        if time.time() > deadline:
+            break
+        new = list(states)
+        for items, sum_m in states:
+            used = set(sp["id"] for sp, _ in items)
+            for sp in specs:
+                if sp["id"] in used:
+                    continue
+                nm = sum_m + sp["m"]
+                if nm > n:
+                    continue
+                new.append((items + ((sp, corners[layer]),), nm))
+        seen = set()
+        evals = []
+        for items, sum_m in new:
+            key = tuple((sp["id"], c) for sp, c in items)
+            if key in seen:
+                continue
+            seen.add(key)
+            if key in cache:
+                S = cache[key]
+            else:
+                if not items:
+                    S = float(math.ceil(math.sqrt(n)))
+                else:
+                    res = pack_set_S(n, items)
+                    S = float(res[0]) if res is not None else float("inf")
+                cache[key] = S
+            if S < float("inf"):
+                evals.append((S, -float(sum_m), items, sum_m))
+        if not evals:
+            break
+        evals.sort(key=lambda t: (t[0], t[1]))
+        for S, neg, items, sum_m in evals[:6]:
+            if not items:
+                continue
+            key = tuple((sp["id"], c) for sp, c in items)
+            if key in built_keys:
+                continue
+            built_keys.add(key)
+            arr = build_mosaic(n, items, rng)
+            if arr is not None and len(arr) == n and np.all(np.isfinite(arr)):
+                results.append(arr)
+        states = [(items, sum_m) for S, neg, items, sum_m in evals[:beam]]
+        if time.time() > deadline:
+            break
+    uniq = []
+    seen_sides = []
+    for arr in sorted(results, key=layout_side):
+        side = layout_side(arr)
+        if all(abs(side - s) > 1e-8 for s in seen_sides):
+            seen_sides.append(side)
+            uniq.append(arr)
+            if len(uniq) >= max_candidates:
+                break
+    return uniq
+
+
+def search_hybrid(n, best_layout, best_side, seeds, rng, deadline):
+    best_layout = center_layout(np.asarray(best_layout, dtype=float)).copy()
+    best_side = float(best_side)
+
+    for idx, seed in enumerate(seeds[:34]):
+        if time_left() < 0.8 or time.time() > deadline:
+            break
+        try:
+            cand = center_layout(np.asarray(seed, dtype=float))
+        except Exception:
+            continue
+        if idx < 4 and n < 360:
+            try:
+                rot = best_global_rotation(cand, coarse=48, fine=14)
+                if layout_side(rot) < layout_side(cand):
+                    cand = rot
+            except Exception:
+                pass
+        res = certify_candidate(n, cand)
+        if res is not None and res[1] < best_side - 1e-12:
+            best_layout, best_side = res[0], res[1]
+
+    heavy = n <= 260
+    current_layout = best_layout.copy()
+    current_side = best_side
+    first, second = neighbor_pairs(best_layout, radius=OPT_RADIUS, max_pairs=40000)
+    delta = 0.004
+    fails = 0
+    it = 0
+
+    def pairs_for(arr):
+        if n <= 24:
+            return np.triu_indices(n, 1)
+        return neighbor_pairs(arr, radius=OPT_RADIUS + 0.6, max_pairs=40000)
+
+    while time_left() > 0.55 and time.time() < deadline:
+        it += 1
+        if best_side < current_side - 1e-9 or fails > 12:
+            current_layout = best_layout.copy()
+            current_side = best_side
+        target = current_side * (1.0 - delta)
+        if target < 1e-9:
+            break
+        move = int(rng.integers(0, 100))
+        cand_arr = None
+        try:
+            if move < 16:
+                out = pbd_repair(current_layout, target, n, first, second, rng,
+                                 iters=140 if n < 400 else 80)
+                if out is not None:
+                    cand_arr = out[0]
+            elif move < 30:
+                if heavy:
+                    out, s, ov = direct_relax(current_layout, n, first, second, penalty=110.0, maxiter=90)
+                    if ov <= 1e-8:
+                        cand_arr = out
+                else:
+                    start = cluster_perturb(current_layout, rng, 1.0)
+                    f2, s2 = pairs_for(start)
+                    out = pbd_repair(start, target, n, f2, s2, rng, iters=85)
+                    if out is not None:
+                        cand_arr = out[0]
+            elif move < 44:
+                start = cluster_perturb(current_layout, rng, 1.0)
+                if heavy:
+                    f0, s0 = pairs_for(start)
+                    rel, _ = relax_energy(start, target, n, f0, s0, maxiter=55)
+                    start = rel
+                f2, s2 = pairs_for(start)
+                out = pbd_repair(start, target, n, f2, s2, rng,
+                                 iters=140 if n < 400 else 80)
+                if out is not None:
+                    cand_arr = out[0]
+            elif move < 57:
+                sigma = 0.003 + 0.012 / math.sqrt(n + 1.0)
+                start = perturb_layout(current_layout, rng, sigma * (1.0 + rng.random()),
+                                       0.02 + 0.05 * rng.random(), rotate_prob=0.04)
+                if heavy:
+                    rel, _ = relax_energy(start, target, n, first, second, maxiter=80)
+                    start = rel
+                f2, s2 = (first, second) if not heavy else pairs_for(start)
+                out = pbd_repair(start, target, n, f2, s2, rng,
+                                 iters=120 if n < 400 else 70)
+                if out is not None:
+                    cand_arr = out[0]
+            elif move < 70:
+                if seeds and rng.random() < 0.55:
+                    start = center_layout(np.asarray(
+                        seeds[int(rng.integers(0, len(seeds)))], dtype=float
+                    )).copy()
+                else:
+                    start = random_start_layout(n, min(current_side * 1.02, target * 1.05), rng)
+                if heavy:
+                    rel, _ = relax_energy(start, target, n, first, second, maxiter=70)
+                    start = rel
+                f2, s2 = pairs_for(start)
+                out = pbd_repair(start, target, n, f2, s2, rng,
+                                 iters=110 if n < 400 else 65)
+                if out is not None:
+                    cand_arr = out[0]
+            elif move < 82:
+                start = random_start_layout(n, target * 1.05, rng)
+                f2, s2 = pairs_for(start)
+                out = pbd_repair(start, target, n, f2, s2, rng,
+                                 iters=130 if n < 400 else 70)
+                if out is not None:
+                    cand_arr = out[0]
+            elif move < 93 and heavy:
+                rel, _ = relax_energy(current_layout, target, n, first, second, maxiter=90)
+                out = pbd_repair(rel, target, n, first, second, rng, iters=110)
+                if out is not None:
+                    cand_arr = out[0]
+            else:
+                ang = float(rng.normal(0.0, 0.025))
+                start = rotate_layout(current_layout, ang)
+                if heavy:
+                    rel, _ = relax_energy(start, target, n, first, second, maxiter=70)
+                    start = rel
+                f2, s2 = (first, second) if not heavy else pairs_for(start)
+                out = pbd_repair(start, target, n, f2, s2, rng,
+                                 iters=90 if n < 400 else 55)
+                if out is not None:
+                    cand_arr = out[0]
+
+            if cand_arr is not None:
+                res = certify_candidate(n, cand_arr)
+                if res is not None:
+                    s = res[1]
+                    improved = False
+                    if s < best_side - 1e-12:
+                        best_layout, best_side = res[0], res[1]
+                        first, second = neighbor_pairs(
+                            best_layout, radius=OPT_RADIUS, max_pairs=40000
+                        )
+                        current_layout, current_side = best_layout.copy(), best_side
+                        fails = 0
+                        delta = min(0.06, delta * 1.6)
+                        improved = True
+                    if not improved:
+                        if s <= current_side * (1.0 + 0.003) and s < best_side * 1.04:
+                            current_layout, current_side = res[0], s
+                        fails += 1
+                        delta *= 0.82
+                        if delta < 2e-6:
+                            delta = 0.004
+                else:
+                    fails += 1
+                    delta *= 0.8
+            else:
+                fails += 1
+                delta *= 0.8
+        except Exception:
+            fails += 1
+            delta *= 0.8
+        if fails > 55:
+            if seeds and rng.random() < 0.6:
+                current_layout = center_layout(np.asarray(
+                    seeds[int(rng.integers(0, len(seeds)))], dtype=float
+                )).copy()
+                current_side = layout_side(current_layout)
+            else:
+                current_layout = best_layout.copy()
+                current_side = best_side
+            delta = 0.003 + 0.012 * rng.random()
+            fails = 0
+            if time_left() < 0.9:
+                break
+        if it > 540 and time_left() < 1.0:
+            break
+
+    try:
+        if time_left() > 0.35:
+            rot = best_global_rotation(best_layout, coarse=120, fine=40)
+            res = certify_candidate(n, rot)
+            if res is not None and res[1] < best_side - 1e-12:
+                best_layout, best_side = res[0], res[1]
+    except Exception:
+        pass
+    return best_layout, best_side
+
+
+def main():
+    puzzles = []
+    try:
+        loaded_puzzles = json.loads((ROOT / "puzzles.json").read_text())
+        if isinstance(loaded_puzzles, list):
+            puzzles = loaded_puzzles
+    except Exception:
+        puzzles = []
+
+    requested = int(sys.argv[1]) if len(sys.argv) > 1 else None
+
+    cached = {}
+    if INCUMBENTS.exists():
+        try:
+            loaded = json.loads(INCUMBENTS.read_text())
+            if isinstance(loaded, dict):
+                cached = loaded
+        except Exception:
+            cached = {}
+
+    layouts = {kk: val for kk, val in cached.items() if isinstance(val, list)}
+    rng = np.random.default_rng()
+
+    if requested is None:
+        out = {}
+        merged = dict(cached)
+        keys = puzzles if puzzles else sorted(
+            layouts.keys(),
+            key=lambda x: int(x) if str(x).isdigit() else 0,
+        )
+        for n in keys:
+            key = str(n)
+            arr = None
+            if key in layouts:
+                res = certify_candidate(int(n), layouts[key])
+                if res is not None:
+                    arr = res[0]
+            if arr is None:
+                arr = center_layout(grid_layout(int(n)))
+            out[key] = arr.tolist()
+            if key not in merged:
+                merged[key] = out[key]
+        try:
+            INCUMBENTS.write_text(json.dumps(merged))
+        except Exception:
+            pass
+        try:
+            RESULT.write_text(json.dumps(out))
+        except Exception:
+            pass
+        return
+
+    n = requested
+    key = str(n)
+
+    best_layout = None
+    best_side = float("inf")
+    best_result = None
+    if key in layouts:
+        res = certify_candidate(n, layouts[key])
+        if res is not None:
+            best_layout, best_side, best_result = res
+
+    if best_layout is None:
+        g = center_layout(grid_layout(n))
+        res = certify_candidate(n, g)
+        if res is not None:
+            best_layout, best_side, best_result = res
+        else:
+            best_layout, best_side = g, layout_side(g)
+
+    def write_output(kk, layout):
+        key_str = str(kk)
+        n_val = int(key_str)
+        arr = center_layout(wrap_angles(np.asarray(layout, dtype=float)))
+        valid_new = False
+        new_side = layout_side(arr)
+        try:
+            er = evaluate_layout(n_val, arr.tolist())
+            valid_new = bool(getattr(er, "valid", False))
+            if valid_new:
+                new_side = float(er.side_length)
+        except Exception:
+            valid_new = False
+
+        merged = dict(cached)
+        if valid_new:
+            old = merged.get(key_str)
+            do_update = old is None
+            if old is not None:
+                try:
+                    old_arr = center_layout(wrap_angles(np.asarray(old, dtype=float)))
+                    old_side = layout_side(old_arr)
+                    do_update = (
+                        new_side < old_side - 1e-12
+                        or not is_overlap_free(old_arr)
+                    )
+                except Exception:
+                    do_update = True
+            if do_update:
+                merged[key_str] = arr.tolist()
+        else:
+            if key_str not in merged:
+                fb = center_layout(grid_layout(n_val))
+                merged[key_str] = fb.tolist()
+
+        try:
+            INCUMBENTS.write_text(json.dumps(merged))
+        except Exception:
+            pass
+
+        out = {key_str: merged.get(key_str, arr.tolist())}
+        try:
+            RESULT.write_text(json.dumps(out))
+        except Exception:
+            pass
+
+    if n <= 1:
+        write_output(key, best_layout if len(best_layout) == n else grid_layout(n))
+        return
+
+    root = math.isqrt(n)
+    if root * root == n:
+        g = center_layout(grid_layout(n))
+        res = certify_candidate(n, g)
+        if res is not None and res[1] < best_side - 1e-12:
+            best_layout, best_side, best_result = res
+        write_output(key, best_layout)
+        return
+
+    deadline = START_TIME + TIME_LIMIT - 0.70
+
+    try:
+        if time_left() > 1.2:
+            rot = best_global_rotation(best_layout, coarse=96, fine=30)
+            if layout_side(rot) < best_side - 1e-12:
+                res = certify_candidate(n, rot)
+                if res is not None and res[1] < best_side - 1e-12:
+                    best_layout, best_side, best_result = res
+    except Exception:
+        pass
+
+    seeds = []
+
+    if n <= 260 and time_left() > 1.2:
+        try:
+            sa_budget = min(4.2, max(0.8, time_left() - 2.0))
+            sa_deadline = min(deadline, time.time() + sa_budget)
+            sl, ss = sa_global(n, best_layout, best_side, rng, sa_deadline)
+            if ss < best_side - 1e-12:
+                res = certify_candidate(n, sl)
+                if res is not None and res[1] < best_side - 1e-12:
+                    best_layout, best_side, best_result = res
+            try:
+                seeds = structured_starts(
+                    n,
+                    min(best_side * 1.01, layout_side(best_layout) * 1.02),
+                    rng,
+                    6,
+                )
+            except Exception:
+                seeds = []
+        except Exception:
+            seeds = []
+    else:
+        if n >= 5 and time_left() > 1.5:
+            try:
+                mosaic_deadline = min(deadline, time.time() + 2.1)
+                seeds = mosaic_candidates(
+                    n, layouts, rng, mosaic_deadline,
+                    max_candidates=24, beam=8,
+                )
+            except Exception:
+                seeds = []
+
+    if time_left() > 0.9:
+        try:
+            cb = min(1.35, max(0.35, time_left() - 0.75))
+            cluster_deadline = min(deadline, time.time() + cb)
+            cluster_seeds = contact_cluster_candidates(
+                n, best_layout, best_side, rng, cluster_deadline,
+                count=10 if n <= 300 else 12,
+            )
+            for cand in cluster_seeds:
+                res = certify_candidate(n, cand)
+                if res is not None and res[1] < best_side - 1e-12:
+                    best_layout, best_side, best_result = res[0], res[1], res[2]
+            if cluster_seeds:
+                seeds = cluster_seeds + list(seeds)
+        except Exception:
+            pass
+
+    if time_left() > 0.8:
+        try:
+            sl, ss = search_hybrid(n, best_layout, best_side, seeds, rng, deadline)
+            if ss < best_side - 1e-12:
+                res = certify_candidate(n, sl)
+                if res is not None and res[1] < best_side - 1e-12:
+                    best_layout, best_side, best_result = res
+        except Exception:
+            pass
+
+    final = center_layout(np.asarray(best_layout, dtype=float))
+    try:
+        if time_left() > 0.35:
+            rot = best_global_rotation(final, coarse=150, fine=52)
+            if layout_side(rot) < best_side - 1e-12:
+                res = certify_candidate(n, rot)
+                if res is not None and res[1] < best_side - 1e-12:
+                    final = center_layout(res[0])
+                    best_side = res[1]
+                    best_result = res[2]
+    except Exception:
+        pass
+
+    ok = False
+    try:
+        er = evaluate_layout(n, final.tolist())
+        ok = bool(getattr(er, "valid", False))
+    except Exception:
+        ok = False
+    if not ok:
+        if best_result is not None and getattr(best_result, "valid", False):
+            final = center_layout(np.asarray(best_layout, dtype=float))
+        else:
+            final = center_layout(grid_layout(n))
+    write_output(key, final)
+
+
+if __name__ == "__main__":
+    main()

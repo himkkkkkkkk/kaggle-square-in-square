@@ -1,0 +1,29 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is a placeholder: it states the analyzer did not return valid JSON and has an empty raw_response, so there is no substantive comparison or diagnosis to review.",
+      "The proposed change is too vague to implement or verify: it does not identify the target file/function, the exact modification, parameters, or mechanism connected to the evidence.",
+      "The falsification test is not concrete or evidence-bounded: it lacks baseline, metric definitions, thresholds, per-n regression criteria, runtime constraints, and a controlled comparison protocol.",
+      "The verified lesson explicitly warns that a single valid score report with nonzero gaps is insufficient to establish a mechanism-level improvement or regression; the analysis does not provide a controlled comparison supporting the proposed change.",
+      "The evidence contains one accepted positive candidate and one rejected negative candidate, but the analysis does not explain why the positive mechanism should generalize or how it avoids the negative case's valid_no_improvement outcome."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is a placeholder: it states the analyzer did not return valid JSON and has an empty raw_response, so there is no substantive comparison or diagnosis to review.",
+      "The proposed change is too vague to implement or verify: it does not identify the target file/function, the exact modification, parameters, or mechanism connected to the evidence.",
+      "The falsification test is not concrete or evidence-bounded: it lacks baseline, metric definitions, thresholds, per-n regression criteria, runtime constraints, and a controlled comparison protocol.",
+      "The verified lesson explicitly warns that a single valid score report with nonzero gaps is insufficient to establish a mechanism-level improvement or regression; the analysis does not provide a controlled comparison supporting the proposed change.",
+      "The evidence contains one accepted positive candidate and one rejected negative candidate, but the analysis does not explain why the positive mechanism should generalize or how it avoids the negative case's valid_no_improvement outcome."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00002"
+  ]
+}

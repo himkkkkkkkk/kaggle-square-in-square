@@ -1,0 +1,32 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not valid or actionable: it states the analyzer did not return valid JSON and leaves raw_response empty, so there is no concrete evidence-based comparison, mechanism, or targeted code change to review.",
+      "The proposed change is too vague ('Make one conservative, evidence-bounded change') to assess against the evidence. It does not specify the module, target n set, exact code condition, budget impact, or why the change is supported.",
+      "The evidence does not support a general or unspecified change: the only positive case has a tiny score_delta (~0.00034) and per_n_gain only at n=50, while negative cases are rejected for valid_no_improvement or compile_error. At most, this supports a narrow n=50-targeted hypothesis.",
+      "The falsification test is too generic. It should concretely require successful compilation, valid=200 with no timeout/exceptions, no accepted regressions, and measurable improvement on the targeted case or n-set.",
+      "There is no affirmative statement that negative-case code and reference/incumbent coordinates will not be copied or used for initialization, as required by the evidence warning."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not valid or actionable: it states the analyzer did not return valid JSON and leaves raw_response empty, so there is no concrete evidence-based comparison, mechanism, or targeted code change to review.",
+      "The proposed change is too vague ('Make one conservative, evidence-bounded change') to assess against the evidence. It does not specify the module, target n set, exact code condition, budget impact, or why the change is supported.",
+      "The evidence does not support a general or unspecified change: the only positive case has a tiny score_delta (~0.00034) and per_n_gain only at n=50, while negative cases are rejected for valid_no_improvement or compile_error. At most, this supports a narrow n=50-targeted hypothesis.",
+      "The falsification test is too generic. It should concretely require successful compilation, valid=200 with no timeout/exceptions, no accepted regressions, and measurable improvement on the targeted case or n-set.",
+      "There is no affirmative statement that negative-case code and reference/incumbent coordinates will not be copied or used for initialization, as required by the evidence warning."
+    ]
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00042",
+    "case-00038",
+    "case-00045",
+    "case-00044"
+  ]
+}

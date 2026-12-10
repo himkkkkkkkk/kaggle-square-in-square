@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "{\n  \"comparison\": \"Current run is valid_no_improvement: 200/200 valid, no timeout, no exceptions, but accepted_improvements=0 for every n. Broad phases execute and often produce valid seeds (novel_seed, frame_build, diagonal_mix_build, lbfgsb_search, angle_lp_search, penalty_compact), yet none improve the incumbent. This matches the negative valid_no_improvement case-00042, where a new orbit/ring seed family ran extensively but yielded 0 accepted improvements. It differs from positive case-00006, where 4 accepted improvements and a small per-n gain at n=50 came from selectively allowing the frame sweep for small puzzles with a visible gap even when structured_hit matched the incumbent. Compile-error negatives (case-00050, case-00046, case-00038) are not mechanism comparisons. Current largest gaps are concentrated at small n (2,3,5,6,7,10,11,12,17,18,19,26), so the positive small-n gap-gated mechanism is the relevant transfer, not broad seed/optimizer expansion.\",\n  \"failure_diagnosis\": \"valid_no_improvement. The program is not silently noop (phases run), not zero_valid (200 valid puzzles), not timeout, and there is no evidence of interaction_regression. The bottleneck is acceptance: many phases generate valid candidates but none beat the incumbent. Broad seed/optimizer activity is saturated, consistent with negative lesson evidence that global seed tightening or broad budget/mode expansion is insufficient.\",\n  \"transferable_mechanism\": \"Sparse gains come from a narrow, certified small-n intervention with a strict one-seed budget passed to local refinement. Positive case-00006 specifically shows that a gap-gated reuse of the existing frame sweep for n<=60 and best_side > 1.08*sqrt(n), even when structured_hit matches the incumbent, can yield a small gain. Negative case-00042 shows that adding another broad seed family without narrowing the acceptance path does not help.\",\n  \"applicability\": \""
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00050",
+    "case-00042",
+    "case-00046",
+    "case-00038"
+  ]
+}

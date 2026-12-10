@@ -1,0 +1,3 @@
+controller_pid=141178
+status=stopped
+stopped_after_snapshot_copy=true

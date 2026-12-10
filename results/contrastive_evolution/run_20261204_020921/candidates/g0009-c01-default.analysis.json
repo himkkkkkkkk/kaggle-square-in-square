@@ -1,0 +1,32 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not substantively valid: comparison says the analyzer did not return valid JSON, and raw_response is empty, so there is no actual comparison supporting the proposed change.",
+      "The proposed change is too vague to evaluate or implement safely: 'Make one conservative, evidence-bounded change' does not identify the module, function, target n set, seed budget, or exact code path.",
+      "It does not reflect the strongest verified lesson: a narrow certified small-n/rotated-grid seed family injected as at most one extra LBFGS seed while preserving existing budgets. The positive diff's max_lbfgs increase conflicts with lessons warning against optimizer-budget expansion.",
+      "The falsification test is underspecified: it does not define the baseline, per-n no-regression criteria, compile/validity/no-exception gates, or runtime constraints needed to reject unsupported changes.",
+      "A single positive score report is insufficient by verified lesson-0001; approving a generic change would overfit and risks repeating rejected compile_error or valid_no_improvement cases."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not substantively valid: comparison says the analyzer did not return valid JSON, and raw_response is empty, so there is no actual comparison supporting the proposed change.",
+      "The proposed change is too vague to evaluate or implement safely: 'Make one conservative, evidence-bounded change' does not identify the module, function, target n set, seed budget, or exact code path.",
+      "It does not reflect the strongest verified lesson: a narrow certified small-n/rotated-grid seed family injected as at most one extra LBFGS seed while preserving existing budgets. The positive diff's max_lbfgs increase conflicts with lessons warning against optimizer-budget expansion.",
+      "The falsification test is underspecified: it does not define the baseline, per-n no-regression criteria, compile/validity/no-exception gates, or runtime constraints needed to reject unsupported changes.",
+      "A single positive score report is insufficient by verified lesson-0001; approving a generic change would overfit and risks repeating rejected compile_error or valid_no_improvement cases."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00029",
+    "case-00030",
+    "case-00032",
+    "case-00031"
+  ]
+}

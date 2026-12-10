@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Accepted case case-00001 added a bounded multi-mode rotated_grid_seed family for 3<=n<=80, ingested certified seeds early into the existing seed pool, and passed at most one additional certified rotated seed to the existing LBFGS queue; it was valid 200/200, had no exceptions, and produced score_delta=0.123 with sparse per-n gains. Rejected case case-00065 used a bridge-only targeting mechanism for fixed small n and was valid_no_improvement. Rejected cases case-00076 and case-00073 added defensive shape normalization inside residual_rotated_grid_seed and were valid_no_improvement while the residual_rotated_grid_seed IndexError exceptions persisted. case-00061 was a compile_error from destructive truncation. The current report is valid 200/200 and not timed out, but broad phases are mostly valid_no_improvement; rotated_grid_generation is valid-but-not-improving, rotated_grid_bridge enqueues seeds, and residual_rotated_grid_seed still throws repeated IndexErrors. The mechanism distinction is multi-mode certified rotated seed ingestion plus one capped LBFGS start versus bridge-only enqueue or residual defensive rewrite.",
+    "failure_diagnosis": "The current run is primarily valid_no_improvement: valid_puzzles=200, stopped_early=false, no timeout, but accepted_improvements are sparse/zero for most n while many phases produce valid seeds without global score gains. The repeated residual_rotated_grid_seed IndexError is a phase-level interaction/regression causing residual_rotated_grid_family to return valid=0, but it does not make the whole run zero_valid. rotated_grid_bridge 'accepted' counts are enqueue events, not global score acceptance, so they are effectively silent with respect to score. Negative evidence rules out treating bridge-only LBFGS injection or defensive residual_rotated_grid_seed shape handling as the main fix. The current rotated-grid seed generation exists but its seeds are not producing accepted global improvements in the same way as case-00001.",
+    "transferable_mechanism": "A hard-capped multi-mode certified rotated-grid seed family for residual-gap small/mid n, ingested early into the existing seed pool and exposed sparingly as at most one extra LBFGS start, while preserving existing phase budgets and strict acceptance. This is more transferable than bridge-only enqueue or broad budget/mode expansion. The seed family must be certified overlap-free, deduplicated against existing LBFGS seeds, and gated by time_left and layout_side.",
+    "applicability": "Applies to valid 200/200 square-packing search runs with no timeout, broad phases active but non-accepting, residual normalized gaps at small-to-mid n, and existing rotated-grid seed construction available. It is not supported for runs that are zero_valid, timed out, compile-error, or where residual_rotated_grid_seed shape handling is the only proposed change.",
+    "proposed_change": "Preserve all existing phase budgets and acceptance rules. Reuse the already generated rotated_grid_generation/rotated_grid_seed candidates for 3<=n<=80 (up to the existing six modes), require is_overlap_free(..., tol=1e-6), ingest non-duplicate seeds before the novel deadline into the existing seed pool, and in LBFGS seed construction append at most one such certified seed for n with a visible residual gap if it is not allclose to any existing LBFGS seed, layout_side(s) < best_side*1.55+1.0, and time_left()>1.25. Allow max_lbfgs+1 only for this single capped extra start; otherwise keep max_lbfgs unchanged. Do not add new broad seed phases, do not edit residual_rotated_grid_seed, and do not rely on rotated_grid_bridge enqueue alone.",
+    "expected_effect": "Sparse score improvements on visible residual-gap small/mid n, analogous to case-00001's +0.123 score_delta with gains at n=27,38,52,66,83,84,145,150-153. The expected effect is not uniform improvement: most n may remain unchanged, but a small number of rotated-grid seeds should become useful LBFGS starts without increasing global budgets.",
+    "main_risk": "The extra LBFGS start and early rotated seeds can displace time from frame_generation, angle_lp_search, penalty_compact, or existing pool starts and may produce no score gain if rotated seeds are already ingested or are dominated by existing seeds. Duplicates or poorly certified seeds can waste LBFGS time. Editing residual_rotated_grid_seed is risky because negative evidence shows defensive shape fixes did not resolve the IndexError and produced valid_no_improvement. If the current rotated_grid_generation output is already being used, the change may be a silent no-op.",
+    "falsification_test": "Run the same 200-puzzle evaluation with identical wall/novel budgets against the current program. The hypothesis is falsified if score_delta <= 0 and there are no per-n gains, or if valid_puzzles < 200, timeout occurs, a compile/runtime regression appears, residual_rotated_grid_seed exceptions increase, or rotated_grid_bridge enqueue counts rise without corresponding global accepted improvements. Repeating that null result across seeds falsifies the mechanism for this run.",
+    "lesson": {
+      "statement": "In valid 200/200 square-packing runs with broad non-accepting phases and residual small/mid-n gaps, a hard-capped multi-mode certified rotated-grid seed family ingested early and passed sparingly to the existing LBFGS queue is a more plausible transferable mechanism than bridge-only injection or defensive residual_rotated_grid_seed shape rewrites.",
+      "scope": "Square-packing search experiments with valid_puzzles=200, no timeout, broad phases valid but non-accepting, residual gaps concentrated at small-to-mid n, and existing rotated-grid seed construction available.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00076",
+    "case-00061",
+    "case-00073",
+    "case-00065"
+  ]
+}

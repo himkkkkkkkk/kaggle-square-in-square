@@ -1,0 +1,32 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is a fallback because the analyzer did not return valid JSON; raw_response is empty, so there is no concrete comparison or actionable proposal to review.",
+      "The proposed change, \"Make one conservative, evidence-bounded change,\" is not actually evidence-bounded: it specifies no mechanism, module-specific edit, n-range, budget preservation, or relation to accepted case-00027.",
+      "The falsification test is too generic; it does not define a measurable acceptance threshold, regression criteria, per-n checks, valid-count requirement, exception check, or evaluator-invariance constraint.",
+      "The analysis does not demonstrate that the change would avoid copying rejected negative diffs or avoid unsupported broad budget/mode expansion warned against by the lessons.",
+      "No concrete evidence supports the proposed change as stated, because the accepted positive case involves a specific small-n LP-pool-to-LBFGS change, while the proposal remains unspecified."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is a fallback because the analyzer did not return valid JSON; raw_response is empty, so there is no concrete comparison or actionable proposal to review.",
+      "The proposed change, \"Make one conservative, evidence-bounded change,\" is not actually evidence-bounded: it specifies no mechanism, module-specific edit, n-range, budget preservation, or relation to accepted case-00027.",
+      "The falsification test is too generic; it does not define a measurable acceptance threshold, regression criteria, per-n checks, valid-count requirement, exception check, or evaluator-invariance constraint.",
+      "The analysis does not demonstrate that the change would avoid copying rejected negative diffs or avoid unsupported broad budget/mode expansion warned against by the lessons.",
+      "No concrete evidence supports the proposed change as stated, because the accepted positive case involves a specific small-n LP-pool-to-LBFGS change, while the proposal remains unspecified."
+    ]
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00071",
+    "case-00067",
+    "case-00063",
+    "case-00059"
+  ]
+}

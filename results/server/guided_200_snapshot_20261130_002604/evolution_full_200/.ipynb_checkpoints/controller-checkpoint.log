@@ -1,0 +1,82 @@
+[setup] model=deepseek-flash generations=100 offspring=4 population_size=12 seed=42 per_n_budget=10s score_timeout=600s algorithm=/root/project/kaggle-square-in-square/search/algorithm.py
+[setup] restored previous layouts from /root/project/kaggle-square-in-square/evolution_full_200/best_layouts.json
+[budget] n=1 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 1
+[run] ok=True exit=0 elapsed=1.12s
+[budget] n=2 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 2
+[run] ok=True exit=0 elapsed=5.98s
+[budget] n=3 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 3
+[run] ok=True exit=0 elapsed=6.03s
+[budget] n=4 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 4
+[run] ok=True exit=0 elapsed=1.17s
+[budget] n=5 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 5
+[run] ok=True exit=0 elapsed=5.98s
+[budget] n=6 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 6
+[run] ok=True exit=0 elapsed=6.03s
+[budget] n=7 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 7
+[run] ok=True exit=0 elapsed=5.98s
+[budget] n=8 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 8
+[run] ok=True exit=0 elapsed=6.03s
+[budget] n=9 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 9
+[run] ok=True exit=0 elapsed=1.22s
+[budget] n=10 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 10
+[run] ok=True exit=0 elapsed=6.03s
+[budget] n=11 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 11
+[run] ok=True exit=0 elapsed=6.03s
+[budget] n=12 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 12
+[run] ok=True exit=0 elapsed=6.08s
+[budget] n=13 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 13
+[run] ok=True exit=0 elapsed=6.13s
+[budget] n=14 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 14
+[run] ok=True exit=0 elapsed=6.08s
+[budget] n=15 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 15
+[run] ok=True exit=0 elapsed=6.13s
+[budget] n=16 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 16
+[run] ok=True exit=0 elapsed=1.32s
+[budget] n=17 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 17
+[run] ok=True exit=0 elapsed=6.08s
+[budget] n=18 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 18
+[run] ok=True exit=0 elapsed=6.13s
+[budget] n=19 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 19
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=20 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 20
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=21 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 21
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=22 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 22
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=23 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 23
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=24 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 24
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=25 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 25
+[run] ok=True exit=0 elapsed=1.42s
+[budget] n=26 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 26
+[run] ok=True exit=0 elapsed=6.18s
+[budget] n=27 hard_limit=10s
+[run] timeout=10s command=/root/project/kaggle-square-in-square/.venv/bin/python /root/project/kaggle-square-in-square/run_search.py 27

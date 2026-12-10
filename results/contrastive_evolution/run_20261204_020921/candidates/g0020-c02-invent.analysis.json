@@ -1,0 +1,34 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis does not contain a real comparison: it only says the analyzer failed to return valid JSON, and raw_response is empty, so no mechanism-level claim is supported.",
+      "The proposed_change is a generic placeholder ('Make one conservative, evidence-bounded change') rather than an actionable, code-specific hypothesis tied to a module/function/diff.",
+      "It does not operationalize the available positive evidence: case-00006 supports only a narrow frame-sweep gate adjustment for n <= 60 and best_side > 1.08*sqrt(n), with a very small score delta and only an n=50 per-n gain.",
+      "It does not address the negative evidence: prior compile errors, valid_no_improvement runs, and unsupported defensive rewrites of residual_rotated_grid_seed are not explicitly excluded.",
+      "The falsification test is too generic; it should specify valid 200/200 execution, no compile/runtime exceptions, no per-n regressions, preservation of phase budgets, and nonzero score_delta.",
+      "The analysis provides no concrete assurance against unsupported broad budget/mode expansion or multi-module unfocused rewrites."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis does not contain a real comparison: it only says the analyzer failed to return valid JSON, and raw_response is empty, so no mechanism-level claim is supported.",
+      "The proposed_change is a generic placeholder ('Make one conservative, evidence-bounded change') rather than an actionable, code-specific hypothesis tied to a module/function/diff.",
+      "It does not operationalize the available positive evidence: case-00006 supports only a narrow frame-sweep gate adjustment for n <= 60 and best_side > 1.08*sqrt(n), with a very small score delta and only an n=50 per-n gain.",
+      "It does not address the negative evidence: prior compile errors, valid_no_improvement runs, and unsupported defensive rewrites of residual_rotated_grid_seed are not explicitly excluded.",
+      "The falsification test is too generic; it should specify valid 200/200 execution, no compile/runtime exceptions, no per-n regressions, preservation of phase budgets, and nonzero score_delta.",
+      "The analysis provides no concrete assurance against unsupported broad budget/mode expansion or multi-module unfocused rewrites."
+    ]
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00077",
+    "case-00076",
+    "case-00074",
+    "case-00066"
+  ]
+}

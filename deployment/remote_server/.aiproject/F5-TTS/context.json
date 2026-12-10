@@ -1,0 +1,16 @@
+{
+  "language": "Python",
+  "package_manager": "pip",
+  "entry_point": "src/f5_tts/infer/infer_gradio.py",
+  "key_findings": [
+    "基于流匹配的语音合成项目",
+    "内置Gradio WebUI用于推理",
+    "支持多语言、多说话人语音合成",
+    "模型自动从HuggingFace下载",
+    "包含CLI和WebUI两种运行方式",
+    "需要Python 3.10+和PyTorch",
+    "依赖FFmpeg处理音频"
+  ],
+  "reasoning": "项目是语音合成TTS系统，包含完整的Gradio Web界面。安装主要通过pip安装包或源代码安装。模型会自动从HuggingFace下载，无需单独下载任务。需要配置PyTorch对应CUDA版本并安装FFmpeg。WebUI已内置支持端口配置和反向代理的root_path参数。",
+  "strategy": "1. 检查Python版本和FFmpeg；2. 安装PyTorch（根据硬件自动选择CUDA版本）；3. 安装f5-tts包；4. 创建启动WebUI的脚本，配置为8080端口并添加CSP头兼容HTTPS"
+}

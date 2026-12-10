@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current run is a valid_no_improvement case: valid_puzzles=200, no timeout, no exceptions, many phases execute, yet accepted_improvements=0 and per-n accepted_improvements are all 0. The rotated_grid_bridge phase reports accepted=1/enqueued=1 for many n, but this is only phase-level enqueueing and does not produce global score gains. The positive case (case-00001) instead generated a multi-mode rotated-grid seed family, expanded it until overlap-free, ingested it early into the seed pool as novel seeds, and added a tightly capped rotated seed to the LBFGS seed list for n in 3..80; it produced sparse mid-n gains at n=27,38,52,66,83,84,145 and score_delta=+0.123. The relevant negative case (case-00065) tried a bridge-only change: prioritize the already-enqueued rotated_grid_bridge seed as one extra LBFGS start for fixed small n, preserving all budgets, and it was rejected as valid_no_improvement. Thus the current mechanism resembles the rejected bridge-only regime more than the accepted multi-mode early-ingestion regime. Other negatives are compile errors or frame-gate no-improvement and are not the main contrast.",
+    "failure_diagnosis": "valid_no_improvement. The run is not silent_noop because phases, valid seeds, LBFGS calls, and bridge enqueues are present. It is not zero_valid, not timeout, and not an interaction regression. The likely mechanism gap is that rotated-grid candidates are generated or enqueued at the bridge stage but are not diversified into a multi-mode certified rotated seed family and ingested early enough into the existing seed pool; a single bridge seed passed to LBFGS is already evidenced by the negative case to be insufficient.",
+    "transferable_mechanism": "Use a small, certified, multi-mode rotated-grid seed family: start from the centered grid, apply alternating +45/-45/90-degree rotation patterns across several modes, expand until overlap-free, and ingest only a few distinct certified seeds early into the existing seed pool. Restrict this to n with a visible residual normalized gap and do not rely on bridge-only LBFGS injection. If a downstream extra LBFGS start is used, keep it tightly capped and secondary; the key mechanism is early diverse seed ingestion combined with existing local refinement, not global seed tightening or broad budget expansion.",
+    "applicability": "Apply only for n in the mid-range where the current best side still shows a visible normalized gap, e.g. 20<=n<=90 and best_side > 1.05*sqrt(n), and optionally a few larger n up to 145 only if time_left() stays healthy. Do not target the fixed small-n set {3,5,6,7,10,11,12,17,18,19,26} with bridge-only LBFGS prioritization, because that mechanism was already rejected. Preserve existing phase budgets and do not globally increase max_lbfgs.",
+    "proposed_change": "Add a bounded rotated-grid seed-family phase before the LBFGS selection: for eligible mid-range n, generate at most 3-6 distinct seeds using mode-dependent alternating rotations of the centered grid, expand each via a small factor sweep until overlap-free, and ingest them with ingest_seed(arr, novel=True) into the existing seed pool. Deduplicate against current seeds/bridge candidates. Do not add a new global LBFGS slot; let the existing LBFGS seed selection choose them only if they are overlap-free and within the existing side threshold. Keep all other phase budgets and max_lbfgs unchanged. If a bridge seed already exists, skip duplicate enqueueing and prefer the early pool-ingested multi-mode seed over a separate bridge-only extra start.",
+    "expected_effect": "Sparse improvements in mid-n cases where the current best side remains 5-10% above sqrt(n), similar to the positive case's gains, while avoiding the wasted effort seen in bridge-only small-n prioritization. Most n should remain unchanged; expected acceptance is sparse but nonzero if the early rotated seeds reach existing local refinement.",
+    "main_risk": "The generated rotated-grid seeds may be duplicates or too close to existing seeds, adding runtime without changing LBFGS selections. The change may also over-consume novel budget or crowd out better existing seeds if not tightly capped. A second risk is that the positive case's gains depended on the extra LBFGS slot rather than early ingestion, in which case this conservative version could produce no improvement.",
+    "falsification_test": "Run a controlled comparison on a fixed n set, e.g. n in 20..90 with best_side/sqrt(n)>1.05, and evaluate with and without the multi-mode early-ingestion phase using the same seeds and budgets. If the phase accepts no new seeds, produces no per-n gains versus control, or increases runtime without any accepted improvement, reject the hypothesis. If gains appear only when an extra LBFGS slot is added, then early ingestion alone is falsified and the mechanism must be revised.",
+    "lesson": {
+      "statement": "In valid square-packing runs with zero global accepted improvements and many valid but non-accepting phases, a single rotated_grid_bridge seed pushed only into LBFGS is not sufficient; a small multi-mode certified rotated-grid seed family ingested early into the existing seed pool for mid-n cases with visible normalized gaps is the more transferable mechanism to test.",
+      "scope": "Square-packing search runs with valid_puzzles=200, no timeout, zero accepted improvements, active but non-accepting rotated/frame/seed phases, and residual gaps at small-to-mid n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00065",
+    "case-00068",
+    "case-00067",
+    "case-00066"
+  ]
+}

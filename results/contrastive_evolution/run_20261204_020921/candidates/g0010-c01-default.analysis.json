@@ -1,0 +1,34 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not a valid analyzer result: comparison says the analyzer did not return valid JSON and raw_response is empty, so there is no evidence-backed comparison to approve.",
+      "The proposed change is too vague: 'Make one conservative, evidence-bounded change' does not specify the mechanism, module, target n, code behavior, or exact edit, so it cannot be validated against the evidence.",
+      "It omits the evidence-supported mechanism from the positive case and lessons: a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted small n while preserving existing budgets and max_lbfgs.",
+      "The falsification test is too generic: 'Strict sandbox evaluation must improve without regressions' does not define compile success, validity, per-n improvement, no-regression criteria, runtime limits, or failure handling.",
+      "It does not address negative evidence warnings: rejected cases include compile errors and valid-but-no-improvement broad expansions; the analysis lacks an explicit compile-check, budget-preservation, and no-broad-expansion requirement.",
+      "No concrete implementation boundary is stated, so code generation risks unfocused changes or copying rejected patterns rather than a single evidence-bounded edit."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not a valid analyzer result: comparison says the analyzer did not return valid JSON and raw_response is empty, so there is no evidence-backed comparison to approve.",
+      "The proposed change is too vague: 'Make one conservative, evidence-bounded change' does not specify the mechanism, module, target n, code behavior, or exact edit, so it cannot be validated against the evidence.",
+      "It omits the evidence-supported mechanism from the positive case and lessons: a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted small n while preserving existing budgets and max_lbfgs.",
+      "The falsification test is too generic: 'Strict sandbox evaluation must improve without regressions' does not define compile success, validity, per-n improvement, no-regression criteria, runtime limits, or failure handling.",
+      "It does not address negative evidence warnings: rejected cases include compile errors and valid-but-no-improvement broad expansions; the analysis lacks an explicit compile-check, budget-preservation, and no-broad-expansion requirement.",
+      "No concrete implementation boundary is stated, so code generation risks unfocused changes or copying rejected patterns rather than a single evidence-bounded edit."
+    ]
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00036",
+    "case-00033",
+    "case-00035",
+    "case-00029"
+  ]
+}

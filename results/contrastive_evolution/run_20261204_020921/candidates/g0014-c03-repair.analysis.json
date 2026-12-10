@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current run is not a silent_noop or zero_valid run: it reports valid_puzzles=200, stopped_early=false, timeout_n=null, exceptions=[], and many phases with nonzero valid calls (e.g., frame_build, novel_seed, angle_lp_search, lbfgsb_search). It is also not a timeout. Every listed phase has accepted=0, so the observable failure is valid_no_improvement rather than a crash. The positive case shows a tiny accepted gain from routing lp_pool seeds into the existing LBFGS seed list for n>=3 instead of n>=20. The negative repair cases either fail to compile or add a broad new direct-small/penalty seed source and end in valid_no_improvement. Mechanism contrast: use existing certified LP compact seeds as a bounded input to the existing local optimizer; do not add a new broad generator or expand global budgets.",
+    "failure_diagnosis": "valid_no_improvement. Evidence: 200 valid puzzles, no timeout, no exceptions, accepted_improvements=0 across all n, and broad active phases with many valid seeds but no accepted score gain. The largest residual gaps are concentrated at small n: n=2 gap 0.4142, n=6 gap 0.2247, n=5 gap 0.2107, n=10 gap 0.1723, n=11 gap 0.1719, n=3 gap 0.1547, n=12 gap 0.1547, n=17 gap 0.1416, n=18 gap 0.1368. This is consistent with broad search activity not being converted into certified improvements, especially on small-n residual gaps.",
+    "transferable_mechanism": "Route a very small number of already-certified compact LP-pool seeds into the existing LBFGS seed queue only when time remains, instead of creating a new seed family or increasing optimizer budgets. The positive evidence specifically supports changing the lp_pool-to-lbfgs_seeds gate from n>=20 to n>=3, while retaining the existing max_lbfgs+2 cap and time_left threshold.",
+    "applicability": "Applies to this parent because lp_compact is active and mostly valid in the current report (typically 2 calls, 2 valid, with occasional 1 valid), lbfgsb_search is active, and residual gaps are concentrated at small n where the current n>=20 gate would not use lp_pool as an extra LBFGS seed. The change should be gated by time_left > 1.30 and still bounded by max_lbfgs + 2. It should not add new generators, raise budgets, or touch compile-risky unrelated blocks.",
+    "proposed_change": "In algorithm.py, change only the condition that appends lp_pool candidates to lbfgs_seeds from `if n >= 20 and lp_pool and time_left() > 1.30:` to `if n >= 3 and lp_pool and time_left() > 1.30:`. Preserve the existing max_lbfgs + 2 cap, the existing deduplication checks, and the existing time_left guard. Do not add new phases or increase max_lbfgs.",
+    "expected_effect": "Likely sparse, small accepted improvements on some small-n residual-gap instances and possibly the n=50-like case seen in the positive evidence, yielding a small positive score_delta. Runtime should increase only by at most a few bounded LBFGS seeds when time remains, not by a new broad search phase.",
+    "main_risk": "The LP-pool seeds may be duplicates, geometrically poor, or invalid, consuming a small amount of LBFGS budget without improving side length. Lowering the gate to n>=3 could also displace a better existing LBFGS seed if the queue cap is reached, producing no gain or a small local regression. Compile/runtime risk is low if the change is isolated to the existing condition.",
+    "falsification_test": "Run the same 200-instance suite. The hypothesis is falsified if the candidate remains valid=200 with no timeout/exceptions but still reports accepted_improvements=0 and empty per_n_gain, or if score_delta <= 0. It is also falsified if the change causes valid<200, a timeout, an exception, or a measurable runtime increase with no corresponding score/per-n gain.",
+    "lesson": {
+      "statement": "In a valid 200/200 square-packing run with zero accepted improvements, active phases, and residual gaps concentrated at small n, a low-cost routing of already-certified LP compact seeds into the existing LBFGS queue with the existing strict seed cap is a better-supported next test than adding broad new seed generators or increasing optimizer budgets.",
+      "scope": "Square-packing search runs with valid_puzzles=200, no timeout/exceptions, accepted_improvements=0, active LP compact and LBFGS phases, and largest gaps at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00054",
+    "case-00043",
+    "case-00051",
+    "case-00047"
+  ]
+}

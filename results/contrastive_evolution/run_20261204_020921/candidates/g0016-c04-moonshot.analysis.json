@@ -1,0 +1,32 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The analysis is not valid or usable: comparison states the analyzer did not return valid JSON and raw_response is empty, so there is no actual comparison or evidence-based reasoning to review.",
+      "The proposed_change is too generic and under-specified. It does not identify the exact file, function, phase, targeted n-set, candidate source, acceptance conditions, or preserved budgets needed to assess whether it is evidence-bounded.",
+      "The falsification_test is not concrete enough. It does not specify the required sandbox metrics, per-n regression checks, timeout criteria, or how to distinguish a real improvement from the tiny score_delta observed in case-00056.",
+      "The evidence supports only a narrow, certified rotated-grid/row-rotated seed bridge for fixed high-gap small n with preserved SMALL_GAP_NS, max_lbfgs, LP-pool behavior, and broad phase budgets; the analysis does not commit to those boundaries.",
+      "Code generation should not change the evaluator, copy negative/rejected examples, expand budgets broadly, or introduce multi-module rewrites unless explicitly justified by evidence."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The analysis is not valid or usable: comparison states the analyzer did not return valid JSON and raw_response is empty, so there is no actual comparison or evidence-based reasoning to review.",
+      "The proposed_change is too generic and under-specified. It does not identify the exact file, function, phase, targeted n-set, candidate source, acceptance conditions, or preserved budgets needed to assess whether it is evidence-bounded.",
+      "The falsification_test is not concrete enough. It does not specify the required sandbox metrics, per-n regression checks, timeout criteria, or how to distinguish a real improvement from the tiny score_delta observed in case-00056.",
+      "The evidence supports only a narrow, certified rotated-grid/row-rotated seed bridge for fixed high-gap small n with preserved SMALL_GAP_NS, max_lbfgs, LP-pool behavior, and broad phase budgets; the analysis does not commit to those boundaries.",
+      "Code generation should not change the evaluator, copy negative/rejected examples, expand budgets broadly, or introduce multi-module rewrites unless explicitly justified by evidence."
+    ]
+  },
+  "positive_case": "case-00056",
+  "negative_cases": [
+    "case-00063",
+    "case-00052",
+    "case-00060",
+    "case-00048"
+  ]
+}

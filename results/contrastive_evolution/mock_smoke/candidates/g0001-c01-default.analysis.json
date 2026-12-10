@@ -1,0 +1,25 @@
+{
+  "analysis": {
+    "comparison": "Offline mock: exercise the case loop without changing the parent.",
+    "failure_diagnosis": [
+      "mock candidate intentionally performs no source mutation"
+    ],
+    "transferable_mechanism": "preserve the incumbent and verify case recording",
+    "applicability": "smoke test only",
+    "proposed_change": "return parent unchanged",
+    "expected_effect": "a valid_no_improvement negative case",
+    "main_risk": "none",
+    "falsification_test": "the run fails if no case is recorded",
+    "lesson": {
+      "statement": "Mock candidates must not be treated as algorithmic evidence",
+      "scope": "offline smoke tests",
+      "polarity": "negative"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": []
+  },
+  "positive_case": null,
+  "negative_cases": []
+}

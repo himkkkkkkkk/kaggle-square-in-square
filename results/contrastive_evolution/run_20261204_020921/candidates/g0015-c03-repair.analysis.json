@@ -1,0 +1,22 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Make one conservative, evidence-bounded change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": ""
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": "{\"approve\": false, \"issues\": [\"The proposal is not an actionable analysis: comparison says the analyzer returned invalid JSON and raw_response is empty, so there is no concrete diff, module, condition, or budget to review.\", \"The proposed change is only a placeholder ('Make one conservative, evidence-bounded change') and does not identify the accepted positive-case edit: the lp_pool-to-lbfgs_seeds gate changing n >= 20 to n >= 3 while preserving max_lbfgs + 2 and time_left guards in algorithm.py.\", \"The positive evidence supports at most a very narrow threshold change with a tiny isolated gain: score_delta ~0.000408 and per_n_gain only for n=50. It does not support a generic conservative change or a global-improvement claim.\", \"Negative evidence warns against copying or combining rejected variants: case-00055's related n >= 3 expansion with extra lp_direct_seed/sorting was valid_no"
+  },
+  "positive_case": "case-00027",
+  "negative_cases": [
+    "case-00058",
+    "case-00057",
+    "case-00055",
+    "case-00051"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "analysis": {
+    "comparison": "Analyzer did not return valid JSON",
+    "proposed_change": "Address the critic issues with one conservative module-focused change",
+    "falsification_test": "Strict sandbox evaluation must improve without regressions",
+    "raw_response": "",
+    "critic_overrides": [
+      "The proposed_change is not a concrete change: 'Make one conservative, evidence-bounded change' specifies no file, function, condition, or mechanism, so it cannot be verified as evidence-bounded or turned into safe code without additional invention.",
+      "The analysis does not reconcile with the supplied evidence. The positive case's actual accepted diff is a specific frame-sweep gating change in algorithm.py (skip frame sweep only when structured_hit is true, except for n <= 60 with best_side > 1.08*sqrt(n)), with a tiny gain only at n=50; the proposal does not mention or bound itself to this.",
+      "The falsification_test is too generic: 'Strict sandbox evaluation must improve without regressions' does not specify the evaluation set, score-delta threshold, validity requirements, exception checks, or non-regression criteria needed to falsify the change.",
+      "raw_response is empty and comparison says the analyzer did not return valid JSON, so there is no substantive comparison or mechanism-level analysis to approve.",
+      "The analysis does not explicitly avoid broad seed/budget/optimizer expansion, despite verified lessons favoring narrow certified small-n seed injection or tightly bounded small-n frame changes and warning that broad expansion is unsupported.",
+      "Negative cases include multiple compile_error failures and a valid_no_improvement failure; the proposal gives no syntax/compilation safeguard plan and no evidence-bound target that would avoid the same valid_no_improvement outcome.",
+      "The positive evidence supports at most a sparse n=50 gain, not a 'global_improvement' claim; the analysis should avoid implying broad improvement from this single-case delta."
+    ]
+  },
+  "critic": {
+    "approve": false,
+    "issues": [
+      "The proposed_change is not a concrete change: 'Make one conservative, evidence-bounded change' specifies no file, function, condition, or mechanism, so it cannot be verified as evidence-bounded or turned into safe code without additional invention.",
+      "The analysis does not reconcile with the supplied evidence. The positive case's actual accepted diff is a specific frame-sweep gating change in algorithm.py (skip frame sweep only when structured_hit is true, except for n <= 60 with best_side > 1.08*sqrt(n)), with a tiny gain only at n=50; the proposal does not mention or bound itself to this.",
+      "The falsification_test is too generic: 'Strict sandbox evaluation must improve without regressions' does not specify the evaluation set, score-delta threshold, validity requirements, exception checks, or non-regression criteria needed to falsify the change.",
+      "raw_response is empty and comparison says the analyzer did not return valid JSON, so there is no substantive comparison or mechanism-level analysis to approve.",
+      "The analysis does not explicitly avoid broad seed/budget/optimizer expansion, despite verified lessons favoring narrow certified small-n seed injection or tightly bounded small-n frame changes and warning that broad expansion is unsupported.",
+      "Negative cases include multiple compile_error failures and a valid_no_improvement failure; the proposal gives no syntax/compilation safeguard plan and no evidence-bound target that would avoid the same valid_no_improvement outcome.",
+      "The positive evidence supports at most a sparse n=50 gain, not a 'global_improvement' claim; the analysis should avoid implying broad improvement from this single-case delta."
+    ]
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00057",
+    "case-00042",
+    "case-00054",
+    "case-00050"
+  ]
+}

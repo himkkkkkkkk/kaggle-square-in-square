@@ -1,0 +1,5 @@
+成功: /usr/local/bin/apt_source -> /public/script/switch_apt_source.sh
+成功: /usr/local/bin/pip_source -> /public/script/switch_pip_source.sh
+成功: /usr/local/bin/conda_source -> /public/script/switch_conda_source.sh
+成功: /usr/local/bin/hfd_source -> /public/script/switch_hfd_source.sh
+所有软链接创建完成

@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Positive accepted case added a bounded, certified row-balanced seed family and fed only a small number of feasible candidates into local optimization; it produced tiny accepted gains at n=122-124. Negative default case added global tightening/_tighten_scaled_seed to every rotated-grid seed, stayed valid=200 but produced valid_no_improvement with no accepted gains. Negative compile cases failed by truncating/emptying algorithm.py, so they provide no mechanism evidence. The current run is similar to the near-valid/no-improvement regime: valid=200, no timeout, many phases execute, but most phases have accepted=0; only n=122-123 show sparse accepted gains. It is not zero_valid, timeout, silent_noop, or demonstrated interaction_regression.",
+    "failure_diagnosis": "Dominant classification: valid_no_improvement with sparse accepted gains. The search is not broken and all 200 n are valid, but the broad frame/angle/LP/optimizer phases almost never convert valid candidates into score improvements. Largest gaps remain at small n (2, 6, 5, 10, 11, 3, 12, 17, 18, 7, 19, 26). The positive case suggests that narrow certified seeding can help, while the negative valid case shows global tightening of all seeds only adds overhead without improving acceptance.",
+    "transferable_mechanism": "Use a narrow, bounded, overlap-certified seed constructor for only a small set of high-gap n, then hand off at most one or two best feasible seeds to existing local refinement. Do not broaden global rotation modes, optimizer budgets, or compression/transfer phases. Preserve the file and imports; never truncate or replace the source with incomplete code.",
+    "applicability": "Applies only when the run is valid for all n, has no timeout, and has largest gaps concentrated in small n while broad existing phases have near-zero accepted improvements. It does not apply to compile-error cases, zero-valid runs, or cases already dominated by timeouts.",
+    "proposed_change": "Add one additive, time-boxed small-n phase in algorithm.py for a fixed high-gap set such as n in {2,3,5,6,10,11,12,17,18,19} (or the top observed gaps). For those n only, enumerate a bounded set of row/column-shifted and rotated candidates derived from center_layout(grid_layout(n)), filter by is_overlap_free, rank by layout_side, and pass at most one or two candidates into the existing local optimizer/repair path. Do not change max_lbfgs, global rotation modes, incumbent compression, or broad phase budgets. Skip the phase when n is not targeted or time_left is low.",
+    "expected_effect": "A small positive score_delta, most plausibly from improving one or a few of n=5,6,10,11,12,17,18 rather than all n. The mechanism should increase accepted improvements in targeted small-n cases only, with minimal runtime overhead and no regression on the remaining n.",
+    "main_risk": "The target n may already be at or near the best reachable side, especially n=2 or n=3, so the new phase may produce no accepted improvement. Extra candidate generation may add overhead, and an incomplete additive edit could cause a compile error; therefore the change must be small, validated, and skip quickly when no feasible improving candidate exists.",
+    "falsification_test": "Run a controlled A/B comparison on the same n=1..200 set and seeds. If the candidate compiles, remains valid=200 with no timeout, and yields score_delta <= 0 or no accepted per_n_gain in the targeted high-gap n, the hypothesis is falsified. It is also falsified if any previously improved n regresses or if runtime increases materially without new accepted improvements.",
+    "lesson": {
+      "statement": "Narrow, certified small-n seed families passed in very limited number to local refinement can add sparse score gains; global seed tightening or broad budget/mode expansion is not sufficient and can waste effort.",
+      "scope": "Square-packing search runs with 200 valid n, no timeout, largest gaps concentrated at small n, and broad existing phases showing near-zero accepted improvements.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00012",
+  "negative_cases": [
+    "case-00015",
+    "case-00013",
+    "case-00014",
+    "case-00008"
+  ]
+}

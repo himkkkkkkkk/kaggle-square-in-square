@@ -5,7 +5,9 @@ __pycache__/
 run/
 runs/
 submission_details.csv
-search/result.json
-search/score.json
-search/incumbents.json
-evolution/
+code/search/result.json
+code/search/score.json
+code/search/incumbents.json
+results/evolution_full_200/
+results/contrastive_evolution/run_*/
+deployment/remote_server/project/

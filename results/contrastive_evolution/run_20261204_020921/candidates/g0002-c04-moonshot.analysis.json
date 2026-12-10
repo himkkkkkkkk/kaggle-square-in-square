@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "The accepted positive case changed a structured seed mechanism, not just formatting: it added rotated_grid_seed, ingested a small rotated_pool, modestly raised max_lbfgs, and appended at most one rotated seed to the LBFGS seed list. Its gains were concentrated at n=27,38,52,66,83,84,145,150-153 and total score_delta was about 0.123. The rejected cases show that isolated amplifier changes do not reproduce that gain: case-00003 only increased max_lbfgs and got valid_no_improvement; case-00005 broadened rotated_grid modes, n-range, and extra rotated seeds and got valid_no_improvement; case-00002 added compressed incumbent seeds to LBFGS and got valid_no_improvement. The current report is valid 200, no timeout, but accepted_improvements=0 in every n. Its largest gaps are overwhelmingly small-n: n=2,3,5,6,7,10,11,12,17,18,19,26. Thus the active mechanism from the positive is narrow structured feasible seeding into a limited optimizer, while budget scaling, broad rotation diversity, and unvalidated compressed seeds are non-transferable.",
+    "failure_diagnosis": "valid_no_improvement, not silent_noop, zero_valid, timeout, compile_error, or interaction_regression. The current run is valid with many valid seeds and no exceptions; phases execute. It is not zero-valid because layouts are valid and score is nonzero. It is not timeout because stopped_early=false and timeout_n=null. The negative cases also produced valid full runs but no score delta. The failure is saturation/no-gain: accept receives zero valid accepted candidates, and penalty_compact/soft_to_square are mostly invalid, while the largest remaining gaps are at small n. Broadening LBFGS budget, rotation modes, or adding compressed seeds did not move score in the negative controls.",
+    "transferable_mechanism": "Use a small number of feasible, structurally generated seeds, gated to a narrow n-range, and give at most one or a few of them to local optimization. The useful mechanism is not raw optimizer budget or random rotation diversity; it is injecting a specific non-overlapping structure into the LBFGS/repair pipeline where the existing search is stuck.",
+    "applicability": "Square-packing search in algorithm.py, especially the current largest-gap regimes n=2,3,5,6,7,10,11,12,17,18,19,26, and possibly other small/mid n where structured grid/rotation seeds can be made overlap-free. It does not support expanding the same idea to broad n ranges or adding unvalidated compressed incumbent seeds.",
+    "proposed_change": "Add one narrow small-n constructive seed phase: for the largest-gap small n, enumerate a bounded set of grid/row/column rotation variants around center_layout(grid_layout(n)), keep only is_overlap_free layouts, take the best one or two by layout_side, and feed at most one such seed into LBFGS/repair. Do not increase max_lbfgs beyond the parent, do not broaden rotated_grid modes globally, and do not add compressed incumbent seeds. Keep the phase time-boxed and skip it if the target small-n gap is not present.",
+    "expected_effect": "A better chance of reducing small-n sides for the largest-gap cases without changing validity or high-n search behavior. Expected direction is small positive score delta in targeted n; because the positive structured-seed case gained about 0.123 overall with narrow seeding, this proposal should be judged by per_n_gain in the targeted small-n set and not by runtime phase call counts.",
+    "main_risk": "The bounded constructive enumeration may consume time without finding a better feasible layout, or may duplicate existing frame_generation/angle_lp_search work. If the phase is expanded beyond the small targeted n-set or paired with larger LBFGS budgets, it risks repeating case-00005/case-00003 valid_no_improvement behavior. If the existing accept threshold is already saturated, any score gain may be zero even with improved seeds.",
+    "falsification_test": "Run a controlled A/B on the same 200 n with only this small-n constructive seed phase added. If the run remains valid=200 with no timeout, but total score and per_n_gain for the targeted small n show no improvement, the hypothesis is falsified. It is also falsified if gains appear only outside the targeted n-set while targeted gaps are unchanged, or if runtime pressure causes missed existing candidates without score recovery.",
+    "lesson": {
+      "statement": "Structured feasible seeding plus limited extra local optimization can improve a square-packing search, but increasing optimizer budgets, broadening rotation modes, or adding unvalidated compressed incumbent seeds is not sufficient; target a verified narrow regime and keep the seed set small.",
+      "scope": "Square-packing search with valid/no-timeout runs, largest gaps concentrated at small n, and contrastive accepted rotated-grid seeding versus rejected LBFGS/rotation/compression expansions.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00004",
+    "case-00005",
+    "case-00003",
+    "case-00002"
+  ]
+}

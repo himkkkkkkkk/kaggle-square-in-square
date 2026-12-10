@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Mechanism comparison: the accepted positive case used a narrow, gated seed/frame mechanism for small or visibly gapped n and produced a tiny sparse gain (n=50, score_delta~0.00034). The rejected negative cases either broadened frame sweeps into mid-n and produced valid_no_improvement, or added large direct_small_compact/rotated-seed code that caused compile_error. The current run is already broad: frame_generation, frame_build, angle_lp_search, penalty_compact, lbfgsb_search, diagonal_chain, diagonal_mix, snap_repair, and several seed phases are active, valid, and non-accepting; accepted_improvements=0 across reported n. Therefore broad expansion is contraindicated. The remaining transferable mechanism is not more global phase budget but a very small certified small-n seed injection into the existing LBFGS start set for pre-identified high-gap n.",
+    "failure_diagnosis": "valid_no_improvement. The run has valid_puzzles=200, stopped_early=false, timeout_n=null, no exceptions, and many phases producing valid seeds/builds/local-optimizer calls. It is not silent_noop because phases are actually called and valid seeds are produced; not zero_valid because 200 puzzles are valid; not timeout; not interaction_regression because no exception/timeout evidence is present. The failure is that broad active phases are saturated but produce zero accepted improvements, with residual gaps concentrated at small n.",
+    "transferable_mechanism": "Narrow certified small-n seed injection: generate or reuse a small fixed family of certified rotated/small-gap seeds for targeted high-gap n, then pass at most one non-duplicate seed as an extra start to the existing LBFGS/local refinement path while preserving all current phase budgets and max_lbfgs. The mechanism is one extra certified start, not a new broad optimizer or a direct_small_compact phase.",
+    "applicability": "Applies to this run and similar square-packing runs with valid_puzzles=200, no timeout, no exceptions, accepted_improvements=0, broad phases active but non-accepting, and largest gaps concentrated at small n such as 2,3,5,6,7,10,11,12,17,18,19,26. It does not apply to compile-error cases or to broad mid-n frame/optimizer budget expansion.",
+    "proposed_change": "In algorithm.py, make one conservative seed-selection change only: define a small targeted high-gap n set; use the existing certified rotated/small-gap seed machinery (or a tiny compile-safe helper if needed) to produce at most one non-duplicate seed per targeted n; append that seed to the existing LBFGS seed-selection block only when time remains and only if max_lbfgs is not exceeded. Do not add direct_small_compact, do not widen the frame sweep, do not increase global budgets, and do not truncate/rewrite the main path.",
+    "expected_effect": "Sparse accepted improvements on a few targeted small n, giving a small positive score delta; little or no effect on other n; no runtime blowup if the one-seed and max_lbfgs constraints are enforced. The main expected benefit is converting some valid-but-stuck local refinements into accepted layouts on targeted n.",
+    "main_risk": "The extra seed may be duplicate, invalid, or unhelpful and may crowd out an existing LBFGS start, causing no gain or a small regression. Large or poorly placed code additions risk compile_error; broad application risks reintroducing the valid_no_improvement pattern seen in negative cases.",
+    "falsification_test": "Run a controlled same-seed 200-n comparison against the current report. The hypothesis is falsified if the targeted n show no new accepted_improvements and no per_n_gain, if total score_delta is <=0, or if runtime/exception/timeout behavior worsens. It is also falsified if the change only produces valid seeds without changing the LBFGS acceptance path.",
+    "lesson": {
+      "statement": "In valid but stuck square-packing runs with no accepted improvements and residual gaps concentrated at small n, a narrow certified small-n seed family injected as at most one extra LBFGS start is the remaining mechanism worth testing; broad frame, direct-compaction, or budget expansion is not supported.",
+      "scope": "Square-packing search runs with 200 valid puzzles, no timeout/exceptions, accepted_improvements=0, broad phases active but non-accepting, and largest gaps concentrated at small n.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00006",
+  "negative_cases": [
+    "case-00029",
+    "case-00010",
+    "case-00028",
+    "case-00026"
+  ]
+}

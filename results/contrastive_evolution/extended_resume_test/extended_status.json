@@ -1,0 +1,1 @@
+{"completed": {"201": {"ok": true, "timed_out": false, "seconds": 2.0678279169951566, "algorithm_elapsed": 1.7784945964813232, "accepted_improvements": 1, "exceptions": []}, "202": {"ok": true, "timed_out": false, "seconds": 2.218382966995705, "algorithm_elapsed": 1.9122130870819092, "accepted_improvements": 2, "exceptions": []}}, "stopped": false}

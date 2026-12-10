@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current run is a valid 200/200, no-timeout, no-exception square-packing search with accepted_improvements=0. Broad phases are active (frame_generation, frame_build, angle_lp_search, penalty_compact, lbfgsb_search, small_gap_seed_family) but accepted=0 everywhere. The positive case added a narrow certified small_gap_seed_family and produced only a tiny sparse accepted gain (score_delta 5.28e-7 at n=50), so the mechanism is weak/stochastic. The current report already includes small_gap_seed_family at the target small n, so that exact mechanism appears saturated. Negative case-00052 expanded SMALL_GAP_NS and added more seeds, and was rejected as valid_no_improvement; negative case-00055 injected/sorted LP pool seeds and was rejected as valid_no_improvement. Compile-error cases are irrelevant except as risk warnings. Thus the current failure is not zero_valid or timeout or silent_noop; it is valid_no_improvement with broad phase saturation.",
+    "failure_diagnosis": "valid_no_improvement. The program generates many valid seeds and runs local optimization, but no candidate beats the incumbent enough to be accepted. Broad seed/budget expansion and LP-pool expansion already have negative evidence. The previously positive small_gap_seed_family is already present and now shows valid but non-accepting calls, suggesting the easy gains from that family are exhausted. The largest remaining gaps are concentrated at small n, but existing small-gap/rotated/row phases are not converting valid candidates into accepted side reductions.",
+    "transferable_mechanism": "The only remaining evidence-supported conservative mechanism is a narrow certified seed bridge: generate or select at most one certified rotated-grid/row-rotated candidate for a fixed set of high-gap small n, and pass it into the existing LBFGS seed queue without increasing max_lbfgs and without broadening SMALL_GAP_NS or the LP pool. The key is strict seed budget preservation and one-shot injection.",
+    "applicability": "Applies when the run is valid 200/200, no timeout, no exceptions, accepted_improvements=0, broad phases are valid but non-accepting, and largest gaps are at small n. It is especially applicable now because the current report shows small_gap_seed_family already active, so the next test should not repeat or expand that family; it should target a different already-certified geometry and keep the extra seed count at one.",
+    "proposed_change": "In algorithm.py, preserve SMALL_GAP_NS, max_lbfgs, LP-pool behavior, and all broad phase budgets. Add a fixed high-gap set from the observed gaps (for example n in {2,3,5,6,7,10,11,12,17,18,19,26}). For those n only, after rotated_grid/row_rotated generation and before the LBFGS seed cap is finalized, select the single best valid candidate from the existing rotated-grid/row-rotated pools (or generate one rotated_grid_seed(n,rng,mode) if the pool is empty). Append it to lbfgs_seeds only if it is overlap-free, has layout_side < best_side*1.55+1.0, is not a duplicate, and len(lbfgs_seeds) < max_lbfgs+1. Do not add a second seed, do not expand SMALL_GAP_NS, do not add direct LP seeds, and do not increase max_lbfgs. Add a phase counter for attempted/enqueued rotated-grid bridge candidates so a no-op is detectable.",
+    "expected_effect": "At most a sparse accepted improvement on one or more high-gap small-n puzzles, with small per_n_gain and no meaningful runtime increase. If it works, the mechanism should reduce best_side for at least one targeted n while keeping valid_puzzles=200 and avoiding timeout. It may still yield zero accepted improvements if the search is fundamentally saturated.",
+    "main_risk": "The change may be a silent noop if rotated-grid candidates are already being injected through an existing path, or may simply fail to improve because the incumbent is already locally optimal. Displacing an existing seed or consuming one LBFGS call could also slightly hurt other n if the one-seed cap is not carefully enforced. Compile/runtime risk is low if the change is confined to the seed-selection branch.",
+    "falsification_test": "Run the full 200-puzzle evaluation. If accepted_improvements remains 0, or if no targeted high-gap n shows a lower best_side/final_best_side, and the added phase statistics show that rotated-grid bridge candidates were attempted and enqueued, then the hypothesis is falsified. Also reject the change if valid_puzzles drops below 200, a timeout appears, or runtime grows materially without any accepted improvement.",
+    "lesson": {
+      "statement": "In valid 200/200 square-packing runs with broad phases active but non-accepting and small_gap_seed_family already present, expanding seed budgets or LP pools is not supported; the remaining conservative test is a single certified rotated-grid/row-rotated seed injected into the existing LBFGS queue for fixed high-gap small n, with all budgets preserved.",
+      "scope": "Square-packing search experiments with valid_puzzles=200, no timeout, zero accepted improvements, largest gaps concentrated at small n, and existing small_gap/rotated/row seed phases showing valid but non-accepting calls.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00016",
+  "negative_cases": [
+    "case-00055",
+    "case-00054",
+    "case-00052",
+    "case-00048"
+  ]
+}

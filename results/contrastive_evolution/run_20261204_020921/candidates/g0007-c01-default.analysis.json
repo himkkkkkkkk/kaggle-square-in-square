@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "comparison": "Current run is valid_no_improvement: 200 valid puzzles, timeout_n null, no exceptions, and per-n accepted_improvements are 0 in the supplied runtime stats. Many phases execute and produce valid seeds (novel_seed, frame_build, lbfgsb_search, penalty_compact, angle_lp_search, diagonal_chain_generation, inflated_frame_generation, diagonal_mix_build, snap_repair, etc.), but strict acceptance never fires. Largest gaps are small/near-small n: 2, 6, 5, 10, 11, 3, 12, 17, 18, 7, 19, 26. Positive case-00001 accepted a rotated_grid_seed constructor plus limited extra LBFGS seed injection, with score_delta 0.123 and per-n gains at 27,38,52,66,83,84,145,150-153. Negative case-00023 rejected a different change: expanding small_gap sweep to 4..19 and increasing the LBFGS seed cap. Negative case-00021/17/24 are compile-error diffs, not clean tests of the seed-injection mechanism. Thus the current run resembles valid_no_improvement stagnation, while the accepted mechanism is a certified narrow seed family passed into existing local refinement.",
+    "failure_diagnosis": "valid_no_improvement, not silent_noop, not zero_valid, not timeout, and not interaction_regression. The program is active and generates many valid seeds, but the existing broad frame/seed/optimizer phases yield zero accepted improvements. The acceptance barrier is never crossed because the candidate pool apparently lacks layouts whose side improves the incumbent, especially at the largest-gap small n. This is the same observable class as case-00023, but the accepted contrast case uses rotated-grid certified seeding rather than expanding small-gap sweep limits.",
+    "transferable_mechanism": "Use a certified narrow seed constructor with a strict one-seed injection budget: generate candidate layouts by alternating 45-degree rotations on a grid, expand until overlap-free, ingest them as novel seeds, and append at most one non-duplicate certified rotated seed to the existing LBFGS seed list for targeted n. Preserve existing max_lbfgs and phase budgets; do not broaden seed families or optimizer budgets.",
+    "applicability": "Square-packing runs with 200 valid puzzles, no timeout, no exceptions, zero accepted improvements, saturated broad phases, and largest residual gaps at small n. Target a narrow n set such as 3..80 or the largest-gap small set, only when time_left()>1.25 and novel budget remains; require is_overlap_free certification before use.",
+    "proposed_change": "Add a compile-checked rotated_grid_seed(n, rng, mode=0) helper with modes 0-5, an expansion loop over scales roughly 1.0..4.0, and is_overlap_free certification. Add a guarded phase before LBFGS for targeted n that collects valid rotated seeds into rotated_pool and calls ingest_seed(arr, novel=True). In the LBFGS seed-selection block, if time_left()>1.25 and rotated_pool is non-empty, append at most one non-duplicate rotated_pool seed to lbfgs_seeds. Preserve existing max_lbfgs and all other phase budgets; keep the diff small and compile-checked.",
+    "expected_effect": "Sparse accepted improvements at targeted n, producing a small positive score_delta. If the seed geometry is redundant with existing row_rotated or small_gap families, the effect will be zero and the change should be rejected.",
+    "main_risk": "The new phase consumes novel/time budget and may duplicate existing row-rotated/small-gap seeds; adding even one LBFGS seed can displace a better seed or slow larger-n cases. Broadly applying it to many n or increasing max_lbfgs would raise timeout/regression risk.",
+    "falsification_test": "Run the full 200-n evaluation with exactly this narrow change. If valid remains 200, no exceptions/timeouts occur, and accepted_improvements stays 0 with no per-n gain (score_delta <= 0), the hypothesis is falsified. It is also falsified by compile error, timeout, or any regression. If gains only appear when max_lbfgs or other phase budgets are increased, the rotated-seed injection mechanism is not supported.",
+    "lesson": {
+      "statement": "In a square-packing search with 200 valid puzzles, no timeout, zero accepted improvements, and broad phases already saturated, a narrow certified rotated-grid seed family injected as at most one extra LBFGS seed for targeted n is the remaining mechanism worth testing; broad small-gap sweep or max_lbfgs expansion is not sufficient.",
+      "scope": "Square-packing search runs with valid 200, no timeout, no exceptions, zero accepted improvements, largest gaps concentrated at small n, and active but non-accepting frame/seed/optimizer phases.",
+      "polarity": "positive"
+    }
+  },
+  "critic": {
+    "approve": true,
+    "issues": [
+      "critic response was not JSON"
+    ],
+    "raw_response": ""
+  },
+  "positive_case": "case-00001",
+  "negative_cases": [
+    "case-00021",
+    "case-00023",
+    "case-00017",
+    "case-00024"
+  ]
+}
